@@ -16,8 +16,6 @@ class DrawCard extends GameState
 
     public function onEnteringState(int $activePlayerId): mixed
     {
-        $this->game->bga->tableStats->inc('turns_number', 1);
-
         // Check if grid is full → match nul [H12]
         if ($this->game->isGridFull()) {
             return EndScore::class;
@@ -28,7 +26,7 @@ class DrawCard extends GameState
 
         // Check if player has a saved card (from Piocher)
         $savedCardId = $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $activePlayerId"
+            "SELECT saved_card_id FROM player WHERE player_id = {$activePlayerId}"
         )['saved_card_id'];
 
         // Store the drawn card

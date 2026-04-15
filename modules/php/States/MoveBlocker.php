@@ -57,7 +57,7 @@ class MoveBlocker extends GameState
 
         // Move the blocker
         $this->game->moveBlocker($blocker_id, $row, $col);
-        $this->game->bga->playerStats->inc('blockers_moved', 1, $playerId);
+        // $this->game->bga->playerStats->inc('blockers_moved', 1, $playerId);
 
         $this->game->bga->notify->all('blockerMoved', clienttranslate('${player_name} moves a blocker'), [
             'player_id' => $playerId,

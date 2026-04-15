@@ -63,7 +63,7 @@ class DeplacerVolant extends GameState
         );
 
         $this->game->cards->moveCard((int)$card['id'], 'discard');
-        $this->game->bga->playerStats->inc('volants_moved', 1, $playerId);
+        // $this->game->bga->playerStats->inc('volants_moved', 1, $playerId);
 
         $this->game->bga->notify->all('volantMoved', clienttranslate('${player_name} moves a ${color} volant'), [
             'player_id' => $playerId,
@@ -109,7 +109,7 @@ class DeplacerVolant extends GameState
         ));
 
         $this->game->cards->moveCard((int)$card['id'], 'discard');
-        $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+        // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant (no move possible)'), [
             'player_id' => $playerId,

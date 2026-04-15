@@ -61,7 +61,7 @@ class PlaceColler extends GameState
         ));
 
         $this->game->cards->moveCard((int)$card['id'], 'discard');
-        $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+        // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} sticks a ${color} volant'), [
             'player_id' => $playerId,

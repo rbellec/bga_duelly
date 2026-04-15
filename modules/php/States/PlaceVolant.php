@@ -66,7 +66,7 @@ class PlaceVolant extends GameState
         $this->game->cards->moveCard((int)$card['id'], 'discard');
 
         // Stats
-        $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+        // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
         // Notify
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant'), [

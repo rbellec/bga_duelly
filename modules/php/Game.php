@@ -111,15 +111,6 @@ class Game extends \Bga\GameFramework\Table
             ));
         }
 
-        // Init stats
-        $this->bga->tableStats->init('turns_number', 0);
-        foreach (array_keys($players) as $pid) {
-            $this->bga->playerStats->init('volants_placed', 0, $pid);
-            $this->bga->playerStats->init('volants_moved', 0, $pid);
-            $this->bga->playerStats->init('volants_stolen', 0, $pid);
-            $this->bga->playerStats->init('blockers_moved', 0, $pid);
-        }
-
         // Init globals
         $this->bga->globals->set('last_blocker_id', 0);
         $this->bga->globals->set('current_card', null);
