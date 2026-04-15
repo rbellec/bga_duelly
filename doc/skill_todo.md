@@ -10,7 +10,8 @@ Liste des améliorations identifiées pour le skill `bga-alpha` au fil du dével
 
 ## Phase 2 - Implementation
 
-(à compléter au fil du développement)
+- [ ] **Commiter à chaque étape, pas en batch** : le skill mentionne les commits aux milestones mais ne les force pas assez. En pratique, l'agent oublie de commiter jusqu'à ce que l'utilisateur le rappelle. Le skill devrait être plus directif : "commit IMMEDIATELY after completing each step, before moving to the next one."
+- [ ] **Ne pas sur-interpréter les règles dans RULES.md** : la conversion PDF→Markdown doit rester fidèle au texte original. Les interprétations doivent aller dans ASSUMPTIONS.md, pas dans RULES.md (ex: "haut, bas, gauche, droite" ajouté alors que le PDF dit "dans le sens que vous souhaitez").
 
 ## Phase 3 - Test Loop
 
@@ -20,4 +21,4 @@ Liste des améliorations identifiées pour le skill `bga-alpha` au fil du dével
 
 - [ ] **Le format QUESTIONS_AUTEURS.md** a été restructuré en cours de route : la v1 était classée par priorité, la v2 par statut (OPEN/ASSUMED/CLOSED) avec catégories. Le skill devrait prescrire le format v2 dès le départ pour éviter la réécriture.
 - [ ] **La question 3x2 (5 vs 6 volants)** n'a été identifiée qu'au moment de l'implémentation du win check, pas pendant l'analyse initiale. Le skill pourrait suggérer de "simuler mentalement" chaque condition de victoire pendant l'analyse.
-- [ ] **Ne pas sur-interpréter les règles dans RULES.md** : la conversion PDF→Markdown doit rester fidèle au texte original. Ne pas ajouter de précisions absentes du PDF (ex: "haut, bas, gauche, droite" ajouté alors que le PDF dit "dans le sens que vous souhaitez"). Les interprétations doivent aller dans ASSUMPTIONS.md, pas dans RULES.md.
+- [x] **Ne pas sur-interpréter les règles dans RULES.md** : déplacé en Phase 2 (retour sur le processus).
