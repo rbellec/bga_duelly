@@ -7,7 +7,7 @@ Chaque hypothèse est marquée d'un identifiant [Hx]. Statut : CONFIRMED / UPDAT
 
 **[H1] Grille 7x7** — UPDATED. 7 lignes x 7 colonnes = 49 croisements. Coordonnées : (row 0-6, col 0-6). Confirmé par le développeur.
 
-**[H2] Position initiale des bloqueurs** — EN ATTENTE. Photo reçue par mail, pas encore analysée. Implémentation temporaire sur grille 7x7 : (2,3), (3,3), (3,4).
+**[H2] Position initiale des bloqueurs** — CONFIRMED. 3 bloqueurs en ligne horizontale au centre de la grille : (3,2), (3,3), (3,4).
 
 ## Bloqueurs
 

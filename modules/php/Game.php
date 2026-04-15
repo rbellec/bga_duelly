@@ -11,9 +11,8 @@ class Game extends \Bga\GameFramework\Table
     public const GRID_ROWS = 7;
     public const GRID_COLS = 7;
 
-    // Initial blocker positions [H2] — temporary, waiting for author photo
-    // On a 7x7 grid, center is (3,3). 3 blockers around center.
-    public const INITIAL_BLOCKERS = [[2, 3], [3, 3], [3, 4]];
+    // Initial blocker positions [H2] — 3 blockers in horizontal line, center of grid
+    public const INITIAL_BLOCKERS = [[3, 2], [3, 3], [3, 4]];
 
     // Piece types on the board
     public const PIECE_VOLANT = 'volant';
