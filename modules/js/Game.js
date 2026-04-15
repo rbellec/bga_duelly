@@ -348,7 +348,16 @@ export class Game {
         this.clearHighlights();
         Object.keys(moves).forEach(volantId => {
             const el = document.getElementById(`duelly-volant-${volantId}`);
-            if (el) el.classList.add('duelly-selectable-piece');
+            if (el) {
+                el.classList.add('duelly-selectable-piece');
+                el.onclick = (e) => {
+                    e.stopPropagation();
+                    const parentCell = el.parentElement;
+                    const r = parseInt(parentCell.dataset.row, 10);
+                    const c = parseInt(parentCell.dataset.col, 10);
+                    this.onCellClick(r, c);
+                };
+            }
         });
     }
 
@@ -356,7 +365,14 @@ export class Game {
         this.clearHighlights();
         targets.forEach(t => {
             const el = document.getElementById(`duelly-volant-${t.id}`);
-            if (el) el.classList.add('duelly-selectable-piece');
+            if (el) {
+                el.classList.add('duelly-selectable-piece');
+                el.onclick = (e) => {
+                    e.stopPropagation();
+                    const parentCell = el.parentElement;
+                    this.onCellClick(parseInt(parentCell.dataset.row, 10), parseInt(parentCell.dataset.col, 10));
+                };
+            }
         });
     }
 
@@ -364,7 +380,14 @@ export class Game {
         this.clearHighlights();
         blockers.forEach(b => {
             const el = document.getElementById(`duelly-blocker-${b.id}`);
-            if (el) el.classList.add('duelly-selectable-piece');
+            if (el) {
+                el.classList.add('duelly-selectable-piece');
+                el.onclick = (e) => {
+                    e.stopPropagation();
+                    const parentCell = el.parentElement;
+                    this.onCellClick(parseInt(parentCell.dataset.row, 10), parseInt(parentCell.dataset.col, 10));
+                };
+            }
         });
     }
 
@@ -377,7 +400,10 @@ export class Game {
 
     clearHighlights() {
         document.querySelectorAll('.duelly-selectable, .duelly-destination').forEach(el => el.classList.remove('duelly-selectable', 'duelly-destination'));
-        document.querySelectorAll('.duelly-selectable-piece').forEach(el => el.classList.remove('duelly-selectable-piece'));
+        document.querySelectorAll('.duelly-selectable-piece').forEach(el => {
+            el.classList.remove('duelly-selectable-piece');
+            el.onclick = null;
+        });
     }
 
     // ─── Click handlers ───
