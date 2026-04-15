@@ -21,7 +21,7 @@ Chaque hypothèse est marquée d'un identifiant [Hx]. Statut : CONFIRMED / UPDAT
 
 **[H6] Déplacer : pas hors du plateau** — CONFIRMED (Q9).
 
-**[H13] Déplacer : orthogonal uniquement** — EN ATTENTE (Q13). La règle dit "dans le sens que vous souhaitez" sans préciser. On implémente pour le moment les 4 directions orthogonales (haut, bas, gauche, droite), pas les diagonales. Question posée aux auteurs.
+**[H13] Déplacer : directions de mouvement** — OPTION DE JEU. Les deux interprétations (4 directions orthogonales vs 8 directions incluant les diagonales) donnent deux jeux différents. Implémenté comme option de table : "Mouvement classique" (4 directions) ou "Mouvement étendu" (8 directions, diagonales incluses).
 
 **[H7] Voler : couleur de la carte** — Inchangé (pas questionné, évident à la relecture).
 

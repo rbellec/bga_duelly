@@ -55,6 +55,11 @@ class Game extends \Bga\GameFramework\Table
     public const BLOCKER_LIGHT = 'light';
     public const BLOCKER_DARK = 'dark';
 
+    // Game options [H13]
+    public const OPT_MOVEMENT = 100;
+    public const OPT_MOVEMENT_CLASSIC = 1;    // 4 directions (orthogonal)
+    public const OPT_MOVEMENT_EXTENDED = 2;   // 8 directions (+ diagonals)
+
     // Player colors mapping (player_color hex => game color)
     public const PLAYER_COLOR_MAP = [
         'dc3545' => self::COLOR_RED,
@@ -320,7 +325,8 @@ class Game extends \Bga\GameFramework\Table
             "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'"
         );
 
-        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+        // [H13] Movement directions depend on game option
+        $directions = $this->getMovementDirections();
         $moves = [];
         foreach ($volants as $v) {
             $dests = [];
@@ -337,6 +343,19 @@ class Game extends \Bga\GameFramework\Table
             }
         }
         return $moves;
+    }
+
+    /**
+     * [H13] Get movement directions based on game option.
+     */
+    public function getMovementDirections(): array
+    {
+        $opt = (int)$this->bga->tableOptions->get(self::OPT_MOVEMENT);
+        $dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+        if ($opt === self::OPT_MOVEMENT_EXTENDED) {
+            $dirs = array_merge($dirs, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+        }
+        return $dirs;
     }
 
     public function getVolerTargets(string $color): array
