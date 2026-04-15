@@ -1,0 +1,562 @@
+/**
+ * Duelly — BGA Client
+ */
+
+// ─── State: DrawCard (no player action, just show card drawn) ───
+class DrawCardState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+    onEnteringState(args, isCurrentPlayerActive) {}
+    onLeavingState() {}
+}
+
+// ─── State: ChooseCard ───
+class ChooseCardState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) return;
+
+        this.bga.statusBar.setTitle(_('${you} must choose which card to play'));
+
+        const drawnCard = args.drawnCard;
+        const savedCard = args.savedCard;
+
+        this.bga.statusBar.addActionButton(
+            this.game.getCardLabel(drawnCard.type) + ' (' + _('drawn') + ')',
+            () => this.bga.actions.performAction('actChooseCard', { card_id: parseInt(drawnCard.id, 10) })
+        );
+        this.bga.statusBar.addActionButton(
+            this.game.getCardLabel(savedCard.type) + ' (' + _('saved') + ')',
+            () => this.bga.actions.performAction('actChooseCard', { card_id: parseInt(savedCard.id, 10) }),
+            { color: 'secondary' }
+        );
+    }
+
+    onLeavingState() {}
+}
+
+// ─── State: PlaceVolant ───
+class PlaceVolantState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) return;
+
+        const isBlack = args.isBlack;
+        const cardColor = args.cardColor;
+
+        if (isBlack) {
+            this.bga.statusBar.setTitle(_('${you} must choose a color and place a volant'));
+            this.game.pendingBlackChoice = true;
+            this.bga.statusBar.addActionButton(_('Red'), () => {
+                this.game.selectedColor = 'red';
+                this.game.pendingBlackChoice = false;
+                this.game.highlightFreePositions(args.freePositions);
+                this.bga.statusBar.setTitle(_('${you} must place a red volant'));
+            }, { color: 'red' });
+            this.bga.statusBar.addActionButton(_('Blue'), () => {
+                this.game.selectedColor = 'blue';
+                this.game.pendingBlackChoice = false;
+                this.game.highlightFreePositions(args.freePositions);
+                this.bga.statusBar.setTitle(_('${you} must place a blue volant'));
+            }, { color: 'blue' });
+        } else {
+            this.game.selectedColor = cardColor;
+            this.bga.statusBar.setTitle(_('${you} must place a ${color} volant').replace('${color}', cardColor));
+            this.game.highlightFreePositions(args.freePositions);
+        }
+    }
+
+    onLeavingState() {
+        this.game.clearHighlights();
+        this.game.pendingBlackChoice = false;
+    }
+}
+
+// ─── State: PlaceColler ───
+class PlaceCollerState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) return;
+
+        this.game.selectedColor = args.cardColor;
+        this.bga.statusBar.setTitle(
+            _('${you} must stick a ${color} volant adjacent to an opponent\'s piece').replace('${color}', args.cardColor)
+        );
+        this.game.highlightPositions(args.validPositions);
+    }
+
+    onLeavingState() {
+        this.game.clearHighlights();
+    }
+}
+
+// ─── State: DeplacerVolant ───
+class DeplacerVolantState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) return;
+
+        if (!args.hasMoves) {
+            this.bga.statusBar.setTitle(_('${you} cannot move any volant — place one instead'));
+            this.game.highlightFreePositions(null);
+            this.game.fallbackMode = 'deplacer';
+            return;
+        }
+
+        this.bga.statusBar.setTitle(
+            _('${you} must select a ${color} volant to move').replace('${color}', args.cardColor)
+        );
+        this.game.deplacerMoves = args.moves;
+        this.game.highlightMovableVolants(args.moves);
+    }
+
+    onLeavingState() {
+        this.game.clearHighlights();
+        this.game.deplacerMoves = null;
+        this.game.selectedVolantId = null;
+        this.game.fallbackMode = null;
+    }
+}
+
+// ─── State: VolerVolant ───
+class VolerVolantState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) return;
+
+        if (!args.hasTargets) {
+            this.bga.statusBar.setTitle(_('${you} cannot steal any volant — place one instead'));
+            this.game.highlightFreePositions(null);
+            this.game.fallbackMode = 'voler';
+            return;
+        }
+
+        this.bga.statusBar.setTitle(
+            _('${you} must select a ${color} volant to steal').replace('${color}', args.cardColor)
+        );
+        this.game.highlightStealableVolants(args.targets);
+    }
+
+    onLeavingState() {
+        this.game.clearHighlights();
+        this.game.fallbackMode = null;
+    }
+}
+
+// ─── State: MoveBlocker ───
+class MoveBlockerState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) return;
+
+        this.bga.statusBar.setTitle(_('${you} must move a blocker'));
+        this.game.blockerMode = true;
+        this.game.availableBlockers = args.blockers;
+        this.game.highlightBlockers(args.blockers);
+        this.game.blockerFreePositions = args.freePositions;
+    }
+
+    onLeavingState() {
+        this.game.clearHighlights();
+        this.game.blockerMode = false;
+        this.game.selectedBlockerId = null;
+        this.game.availableBlockers = null;
+        this.game.blockerFreePositions = null;
+    }
+}
+
+
+// ═══════════════════════════════════════════════════
+// Main Game class
+// ═══════════════════════════════════════════════════
+
+export class Game {
+    constructor(bga) {
+        this.bga = bga;
+
+        // State classes
+        this.bga.states.register('DrawCard', new DrawCardState(this, bga));
+        this.bga.states.register('ChooseCard', new ChooseCardState(this, bga));
+        this.bga.states.register('PlaceVolant', new PlaceVolantState(this, bga));
+        this.bga.states.register('PlaceColler', new PlaceCollerState(this, bga));
+        this.bga.states.register('DeplacerVolant', new DeplacerVolantState(this, bga));
+        this.bga.states.register('VolerVolant', new VolerVolantState(this, bga));
+        this.bga.states.register('MoveBlocker', new MoveBlockerState(this, bga));
+
+        // Game state
+        this.selectedColor = null;
+        this.pendingBlackChoice = false;
+        this.deplacerMoves = null;
+        this.selectedVolantId = null;
+        this.fallbackMode = null;
+        this.blockerMode = false;
+        this.selectedBlockerId = null;
+        this.availableBlockers = null;
+        this.blockerFreePositions = null;
+    }
+
+    setup(gamedatas) {
+        console.log('Duelly setup', gamedatas);
+        this.gamedatas = gamedatas;
+
+        const gridRows = parseInt(gamedatas.gridRows, 10);
+        const gridCols = parseInt(gamedatas.gridCols, 10);
+
+        // Build the grid
+        const gameArea = this.bga.gameArea.getElement();
+        gameArea.insertAdjacentHTML('beforeend', `
+            <div id="duelly-board-wrap">
+                <div id="duelly-board"></div>
+            </div>
+            <div id="duelly-card-area">
+                <div id="duelly-deck">
+                    <span id="duelly-deck-count">${gamedatas.deckCount}</span>
+                </div>
+                <div id="duelly-current-card"></div>
+                <div id="duelly-discard"></div>
+            </div>
+        `);
+
+        const board = document.getElementById('duelly-board');
+        board.style.gridTemplateColumns = `repeat(${gridCols}, 1fr)`;
+        board.style.gridTemplateRows = `repeat(${gridRows}, 1fr)`;
+
+        for (let r = 0; r < gridRows; r++) {
+            for (let c = 0; c < gridCols; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'duelly-cell';
+                cell.id = `duelly-cell-${r}-${c}`;
+                cell.dataset.row = r;
+                cell.dataset.col = c;
+                cell.addEventListener('click', (e) => this.onCellClick(r, c));
+                board.appendChild(cell);
+            }
+        }
+
+        // Place initial pieces
+        if (gamedatas.board) {
+            gamedatas.board.forEach(piece => {
+                this.placePieceOnBoard(piece);
+            });
+        }
+
+        // Show current card
+        if (gamedatas.currentCard) {
+            this.showCurrentCard(gamedatas.currentCard);
+        }
+
+        // Show discard top
+        if (gamedatas.topDiscard) {
+            this.showDiscard(gamedatas.topDiscard);
+        }
+
+        // Notifications
+        this.bga.notifications.setupPromiseNotifications();
+    }
+
+    // ─── Card labels ───
+
+    getCardLabel(cardType) {
+        const labels = {
+            'volant_red': _('Red Volant'),
+            'volant_blue': _('Blue Volant'),
+            'volant_black': _('Black Volant'),
+            'coller_red': _('Red Coller'),
+            'coller_blue': _('Blue Coller'),
+            'deplacer_red': _('Red Déplacer'),
+            'deplacer_blue': _('Blue Déplacer'),
+            'piocher_red': _('Red Piocher'),
+            'piocher_blue': _('Blue Piocher'),
+            'voler_red': _('Red Voler'),
+            'voler_blue': _('Blue Voler'),
+        };
+        return labels[cardType] || cardType;
+    }
+
+    // ─── Board rendering ───
+
+    placePieceOnBoard(piece) {
+        const row = parseInt(piece.row, 10);
+        const col = parseInt(piece.col, 10);
+        const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+        if (!cell) return;
+
+        // Remove existing piece in cell
+        const existing = cell.querySelector('.duelly-piece');
+        if (existing) existing.remove();
+
+        const el = document.createElement('div');
+
+        if (piece.piece_type === 'blocker') {
+            el.className = `duelly-piece duelly-blocker duelly-blocker-${piece.piece_color}`;
+            el.id = `duelly-blocker-${piece.id}`;
+        } else {
+            el.className = `duelly-piece duelly-volant duelly-volant-${piece.piece_color}`;
+            el.id = `duelly-volant-${piece.id}`;
+        }
+
+        el.dataset.pieceId = piece.id;
+        cell.appendChild(el);
+    }
+
+    showCurrentCard(card) {
+        const area = document.getElementById('duelly-current-card');
+        if (!area) return;
+        area.className = `duelly-card duelly-card-${card.type}`;
+        area.textContent = this.getCardLabel(card.type);
+    }
+
+    showDiscard(card) {
+        const area = document.getElementById('duelly-discard');
+        if (!area) return;
+        area.className = `duelly-card duelly-card-${card.type}`;
+        area.textContent = this.getCardLabel(card.type);
+    }
+
+    // ─── Highlight helpers ───
+
+    highlightFreePositions(positions) {
+        this.clearHighlights();
+        if (!positions) {
+            document.querySelectorAll('.duelly-cell').forEach(cell => {
+                if (!cell.querySelector('.duelly-piece')) {
+                    cell.classList.add('duelly-selectable');
+                }
+            });
+            return;
+        }
+        positions.forEach(pos => {
+            const cell = document.getElementById(`duelly-cell-${pos.row}-${pos.col}`);
+            if (cell) cell.classList.add('duelly-selectable');
+        });
+    }
+
+    highlightPositions(positions) {
+        this.clearHighlights();
+        positions.forEach(pos => {
+            const cell = document.getElementById(`duelly-cell-${pos.row}-${pos.col}`);
+            if (cell) cell.classList.add('duelly-selectable');
+        });
+    }
+
+    highlightMovableVolants(moves) {
+        this.clearHighlights();
+        Object.keys(moves).forEach(volantId => {
+            const el = document.getElementById(`duelly-volant-${volantId}`);
+            if (el) el.classList.add('duelly-selectable-piece');
+        });
+    }
+
+    highlightStealableVolants(targets) {
+        this.clearHighlights();
+        targets.forEach(t => {
+            const el = document.getElementById(`duelly-volant-${t.id}`);
+            if (el) el.classList.add('duelly-selectable-piece');
+        });
+    }
+
+    highlightBlockers(blockers) {
+        this.clearHighlights();
+        blockers.forEach(b => {
+            const el = document.getElementById(`duelly-blocker-${b.id}`);
+            if (el) el.classList.add('duelly-selectable-piece');
+        });
+    }
+
+    highlightDestinations(destinations) {
+        destinations.forEach(dest => {
+            const cell = document.getElementById(`duelly-cell-${dest.row}-${dest.col}`);
+            if (cell) cell.classList.add('duelly-destination');
+        });
+    }
+
+    clearHighlights() {
+        document.querySelectorAll('.duelly-selectable, .duelly-destination').forEach(el => el.classList.remove('duelly-selectable', 'duelly-destination'));
+        document.querySelectorAll('.duelly-selectable-piece').forEach(el => el.classList.remove('duelly-selectable-piece'));
+    }
+
+    // ─── Click handlers ───
+
+    onCellClick(row, col) {
+        // Blocker mode: selecting destination for blocker
+        if (this.blockerMode && this.selectedBlockerId) {
+            const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+            if (cell && cell.classList.contains('duelly-selectable')) {
+                this.bga.actions.performAction('actMoveBlocker', {
+                    blocker_id: this.selectedBlockerId,
+                    row: row,
+                    col: col,
+                });
+            }
+            return;
+        }
+
+        // Blocker mode: selecting a blocker on a cell
+        if (this.blockerMode && !this.selectedBlockerId) {
+            const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+            const blockerEl = cell?.querySelector('.duelly-selectable-piece');
+            if (blockerEl) {
+                this.selectedBlockerId = parseInt(blockerEl.dataset.pieceId, 10);
+                this.clearHighlights();
+                blockerEl.classList.add('duelly-selected');
+                this.highlightFreePositions(this.blockerFreePositions);
+                this.bga.statusBar.setTitle(_('${you} must choose where to place the blocker'));
+                return;
+            }
+            return;
+        }
+
+        // Fallback mode (Déplacer/Voler with no targets)
+        if (this.fallbackMode) {
+            const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+            if (cell && cell.classList.contains('duelly-selectable')) {
+                this.bga.actions.performAction('actFallbackPlace', { row: row, col: col });
+            }
+            return;
+        }
+
+        // Déplacer: first click selects volant, second click selects destination
+        if (this.deplacerMoves) {
+            if (this.selectedVolantId) {
+                const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+                if (cell && cell.classList.contains('duelly-destination')) {
+                    this.bga.actions.performAction('actDeplacerVolant', {
+                        volant_id: this.selectedVolantId,
+                        row: row,
+                        col: col,
+                    });
+                }
+                return;
+            }
+
+            const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+            const volantEl = cell?.querySelector('.duelly-selectable-piece');
+            if (volantEl) {
+                this.selectedVolantId = parseInt(volantEl.dataset.pieceId, 10);
+                this.clearHighlights();
+                volantEl.classList.add('duelly-selected');
+                const dests = this.deplacerMoves[this.selectedVolantId];
+                if (dests) this.highlightDestinations(dests);
+                this.bga.statusBar.setTitle(_('${you} must choose where to move the volant'));
+            }
+            return;
+        }
+
+        // Voler: click on a stealable volant
+        const stealableEl = document.getElementById(`duelly-cell-${row}-${col}`)?.querySelector('.duelly-selectable-piece');
+        if (stealableEl && !this.blockerMode && !this.deplacerMoves) {
+            this.bga.actions.performAction('actVolerVolant', {
+                volant_id: parseInt(stealableEl.dataset.pieceId, 10),
+            });
+            return;
+        }
+
+        // Black card color not chosen yet
+        if (this.pendingBlackChoice) return;
+
+        // PlaceVolant / PlaceColler: click on highlighted cell
+        const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+        if (cell && cell.classList.contains('duelly-selectable') && this.selectedColor) {
+            const gamestate = this.gamedatas?.gamestate;
+            if (gamestate?.name === 'PlaceColler') {
+                this.bga.actions.performAction('actPlaceColler', { row, col });
+            } else {
+                this.bga.actions.performAction('actPlaceVolant', {
+                    row: row,
+                    col: col,
+                    chosenColor: this.selectedColor,
+                });
+            }
+        }
+    }
+
+    // ─── Notifications ───
+
+    async notif_cardDrawn(args) {
+        this.showCurrentCard(args.card);
+        const deckCount = document.getElementById('duelly-deck-count');
+        if (deckCount) deckCount.textContent = args.deckCount;
+    }
+
+    async notif_cardChosen(args) {
+        this.showCurrentCard(args.card);
+    }
+
+    async notif_volantPlaced(args) {
+        const row = parseInt(args.row, 10);
+        const col = parseInt(args.col, 10);
+        const piece = {
+            id: `new-${row}-${col}`,
+            row: row,
+            col: col,
+            piece_type: 'volant',
+            piece_color: args.color,
+        };
+        this.placePieceOnBoard(piece);
+        this.showDiscard(args.card);
+    }
+
+    async notif_volantMoved(args) {
+        const fromRow = parseInt(args.fromRow, 10);
+        const fromCol = parseInt(args.fromCol, 10);
+        const toRow = parseInt(args.toRow, 10);
+        const toCol = parseInt(args.toCol, 10);
+
+        const oldCell = document.getElementById(`duelly-cell-${fromRow}-${fromCol}`);
+        const pieceEl = oldCell?.querySelector('.duelly-piece');
+        if (pieceEl) pieceEl.remove();
+
+        const piece = {
+            id: args.volant_id,
+            row: toRow,
+            col: toCol,
+            piece_type: 'volant',
+            piece_color: args.color,
+        };
+        this.placePieceOnBoard(piece);
+        this.showDiscard(args.card);
+    }
+
+    async notif_volantStolen(args) {
+        const row = parseInt(args.row, 10);
+        const col = parseInt(args.col, 10);
+        const cell = document.getElementById(`duelly-cell-${row}-${col}`);
+        const pieceEl = cell?.querySelector('.duelly-piece');
+        if (pieceEl) pieceEl.remove();
+        this.showDiscard(args.card);
+    }
+
+    async notif_blockerMoved(args) {
+        const fromRow = parseInt(args.fromRow, 10);
+        const fromCol = parseInt(args.fromCol, 10);
+        const toRow = parseInt(args.toRow, 10);
+        const toCol = parseInt(args.toCol, 10);
+
+        const oldCell = document.getElementById(`duelly-cell-${fromRow}-${fromCol}`);
+        const blockerEl = oldCell?.querySelector('.duelly-blocker');
+        if (blockerEl) blockerEl.remove();
+
+        const piece = {
+            id: args.blocker_id,
+            row: toRow,
+            col: toCol,
+            piece_type: 'blocker',
+            piece_color: 'dark',
+        };
+        this.placePieceOnBoard(piece);
+    }
+
+    async notif_piocherExtra(args) {
+        const deckCount = document.getElementById('duelly-deck-count');
+        if (deckCount) deckCount.textContent = args.deckCount;
+    }
+
+    async notif_cardSaved(args) {
+        console.log('Card saved:', args.card);
+    }
+}

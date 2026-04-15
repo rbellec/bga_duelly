@@ -1,0 +1,482 @@
+<?php
+declare(strict_types=1);
+
+namespace Bga\Games\Duelly;
+
+use Bga\Games\Duelly\States\DrawCard;
+
+class Game extends \Bga\GameFramework\Table
+{
+    // Grid dimensions (7x7 = 49 intersections)
+    public const GRID_ROWS = 7;
+    public const GRID_COLS = 7;
+
+    // Initial blocker positions [H2] — temporary, waiting for author photo
+    // On a 7x7 grid, center is (3,3). 3 blockers around center.
+    public const INITIAL_BLOCKERS = [[2, 3], [3, 3], [3, 4]];
+
+    // Piece types on the board
+    public const PIECE_VOLANT = 'volant';
+    public const PIECE_BLOCKER = 'blocker';
+
+    // Colors
+    public const COLOR_RED = 'red';
+    public const COLOR_BLUE = 'blue';
+
+    // Card types (used as card_type in Deck)
+    public const CARD_VOLANT_RED = 'volant_red';
+    public const CARD_VOLANT_BLUE = 'volant_blue';
+    public const CARD_VOLANT_BLACK = 'volant_black';
+    public const CARD_COLLER_RED = 'coller_red';
+    public const CARD_COLLER_BLUE = 'coller_blue';
+    public const CARD_DEPLACER_RED = 'deplacer_red';
+    public const CARD_DEPLACER_BLUE = 'deplacer_blue';
+    public const CARD_PIOCHER_RED = 'piocher_red';
+    public const CARD_PIOCHER_BLUE = 'piocher_blue';
+    public const CARD_VOLER_RED = 'voler_red';
+    public const CARD_VOLER_BLUE = 'voler_blue';
+
+    // Card distribution (64 cards total)
+    public const CARD_DISTRIBUTION = [
+        self::CARD_VOLANT_RED => 16,
+        self::CARD_VOLANT_BLUE => 16,
+        self::CARD_VOLANT_BLACK => 8,
+        self::CARD_COLLER_RED => 3,
+        self::CARD_COLLER_BLUE => 3,
+        self::CARD_DEPLACER_RED => 4,
+        self::CARD_DEPLACER_BLUE => 4,
+        self::CARD_PIOCHER_RED => 3,
+        self::CARD_PIOCHER_BLUE => 3,
+        self::CARD_VOLER_RED => 2,
+        self::CARD_VOLER_BLUE => 2,
+    ];
+
+    // Blocker states
+    public const BLOCKER_LIGHT = 'light';
+    public const BLOCKER_DARK = 'dark';
+
+    // Player colors mapping (player_color hex => game color)
+    public const PLAYER_COLOR_MAP = [
+        'dc3545' => self::COLOR_RED,
+        '2b7de9' => self::COLOR_BLUE,
+    ];
+
+    public \Bga\GameFramework\Components\Deck $cards;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->cards = $this->deckFactory->createDeck('duelly_card');
+        $this->cards->autoreshuffle = true;
+    }
+
+    protected function setupNewGame($players, $options = []): mixed
+    {
+        // Set player colors (red and blue)
+        $gameinfos = $this->getGameinfos();
+        $default_colors = $gameinfos['player_colors'];
+
+        $query_values = [];
+        foreach ($players as $player_id => $player) {
+            $color = array_shift($default_colors);
+            $query_values[] = vsprintf("(%s, '%s', '%s')", [
+                $player_id,
+                $color,
+                addslashes($player["player_name"]),
+            ]);
+        }
+
+        $this->DbQuery(
+            sprintf(
+                "INSERT INTO `player` (`player_id`, `player_color`, `player_name`) VALUES %s",
+                implode(",", $query_values)
+            )
+        );
+
+        $this->reloadPlayersBasicInfos();
+
+        // Create the deck of 64 cards
+        $cards = [];
+        foreach (self::CARD_DISTRIBUTION as $type => $nbr) {
+            $cards[] = ['type' => $type, 'type_arg' => 0, 'nbr' => $nbr];
+        }
+        $this->cards->createCards($cards, 'deck');
+        $this->cards->shuffle('deck');
+
+        // Place the 3 blockers on the board (light side)
+        foreach (self::INITIAL_BLOCKERS as $pos) {
+            $this->DbQuery(sprintf(
+                "INSERT INTO `duelly_board` (`row`, `col`, `piece_type`, `piece_color`) VALUES (%d, %d, '%s', '%s')",
+                $pos[0], $pos[1], self::PIECE_BLOCKER, self::BLOCKER_LIGHT
+            ));
+        }
+
+        // Init stats
+        $this->bga->tableStats->init('turns_number', 0);
+        foreach (array_keys($players) as $pid) {
+            $this->bga->playerStats->init('volants_placed', 0, $pid);
+            $this->bga->playerStats->init('volants_moved', 0, $pid);
+            $this->bga->playerStats->init('volants_stolen', 0, $pid);
+            $this->bga->playerStats->init('blockers_moved', 0, $pid);
+        }
+
+        // Init globals
+        $this->bga->globals->set('last_blocker_id', 0);
+        $this->bga->globals->set('current_card', null);
+        $this->bga->globals->set('needs_blocker_action', false);
+
+        // Draw first card to determine starting player
+        $firstCard = $this->cards->pickCardForLocation('deck', 'discard');
+        $firstCardColor = $this->getCardColor($firstCard['type']);
+
+        // Determine starting player based on first card color
+        $players_info = $this->getCollectionFromDb("SELECT player_id AS id, player_color FROM player");
+        $startingPlayerId = null;
+        foreach ($players_info as $p) {
+            $gameColor = self::PLAYER_COLOR_MAP[(string)$p['player_color']] ?? null;
+            if ($gameColor === $firstCardColor) {
+                $startingPlayerId = (int)$p['id'];
+                break;
+            }
+        }
+
+        // If black card, red starts by default
+        if ($startingPlayerId === null) {
+            foreach ($players_info as $p) {
+                $gameColor = self::PLAYER_COLOR_MAP[(string)$p['player_color']] ?? null;
+                if ($gameColor === self::COLOR_RED) {
+                    $startingPlayerId = (int)$p['id'];
+                    break;
+                }
+            }
+        }
+
+        $this->gamestate->changeActivePlayer($startingPlayerId);
+
+        return DrawCard::class;
+    }
+
+    public function getAllDatas(int $currentPlayerId): array
+    {
+        $result = [];
+
+        $result['players'] = $this->getCollectionFromDb(
+            "SELECT player_id AS id, player_score AS score, player_color, saved_card_id FROM player"
+        );
+
+        // Board state: all pieces (volants + blockers)
+        $result['board'] = $this->getObjectListFromDB(
+            "SELECT id, `row`, `col`, piece_type, piece_color FROM duelly_board"
+        );
+
+        // Current card being played (if any)
+        $result['currentCard'] = $this->bga->globals->get('current_card');
+
+        // Cards in deck count
+        $result['deckCount'] = $this->cards->countCardInLocation('deck');
+
+        // Discard top card
+        $result['topDiscard'] = $this->cards->getCardOnTop('discard');
+
+        // Player's saved card (private — only for current player)
+        $playerInfo = $this->getObjectFromDB(
+            "SELECT saved_card_id FROM player WHERE player_id = $currentPlayerId"
+        );
+        if ($playerInfo && $playerInfo['saved_card_id']) {
+            $result['savedCard'] = $this->cards->getCard((int)$playerInfo['saved_card_id']);
+        } else {
+            $result['savedCard'] = null;
+        }
+
+        // Grid dimensions
+        $result['gridRows'] = self::GRID_ROWS;
+        $result['gridCols'] = self::GRID_COLS;
+
+        return $result;
+    }
+
+    public function getGameProgression(): int
+    {
+        // Progression based on grid fill (match nul when full)
+        $totalPositions = self::GRID_ROWS * self::GRID_COLS;
+        $occupied = (int)$this->getUniqueValueFromDB("SELECT COUNT(*) FROM duelly_board");
+        return (int)round(100 * $occupied / $totalPositions);
+    }
+
+    // ───────────────────────────────────────────────
+    // Utility methods
+    // ───────────────────────────────────────────────
+
+    public function getCardColor(string $cardType): ?string
+    {
+        if (str_contains($cardType, '_red')) return self::COLOR_RED;
+        if (str_contains($cardType, '_blue')) return self::COLOR_BLUE;
+        return null; // black
+    }
+
+    public function getCardAction(string $cardType): string
+    {
+        $parts = explode('_', $cardType);
+        return $parts[0];
+    }
+
+    public function getPlayerGameColor(int $playerId): string
+    {
+        $hex = $this->getObjectFromDB(
+            "SELECT player_color FROM player WHERE player_id = $playerId"
+        )['player_color'];
+        return self::PLAYER_COLOR_MAP[$hex];
+    }
+
+    public function getOpponentColor(string $color): string
+    {
+        return $color === self::COLOR_RED ? self::COLOR_BLUE : self::COLOR_RED;
+    }
+
+    public function getOpponentId(int $playerId): int
+    {
+        return (int)$this->getObjectFromDB(
+            "SELECT player_id FROM player WHERE player_id != $playerId"
+        )['player_id'];
+    }
+
+    public function isPositionFree(int $row, int $col): bool
+    {
+        $count = (int)$this->getUniqueValueFromDB(
+            "SELECT COUNT(*) FROM duelly_board WHERE `row` = $row AND `col` = $col"
+        );
+        return $count === 0;
+    }
+
+    public function getPieceAt(int $row, int $col): ?array
+    {
+        return $this->getObjectFromDB(
+            "SELECT id, `row`, `col`, piece_type, piece_color FROM duelly_board WHERE `row` = $row AND `col` = $col"
+        );
+    }
+
+    public function getFreePositions(): array
+    {
+        $occupied = $this->getObjectListFromDB(
+            "SELECT `row`, `col` FROM duelly_board"
+        );
+        $occupiedSet = [];
+        foreach ($occupied as $o) {
+            $occupiedSet[$o['row'] . ',' . $o['col']] = true;
+        }
+
+        $free = [];
+        for ($r = 0; $r < self::GRID_ROWS; $r++) {
+            for ($c = 0; $c < self::GRID_COLS; $c++) {
+                if (!isset($occupiedSet["$r,$c"])) {
+                    $free[] = ['row' => $r, 'col' => $c];
+                }
+            }
+        }
+        return $free;
+    }
+
+    /**
+     * Check if the grid is completely full (match nul condition) [H12].
+     */
+    public function isGridFull(): bool
+    {
+        $count = (int)$this->getUniqueValueFromDB("SELECT COUNT(*) FROM duelly_board");
+        return $count >= self::GRID_ROWS * self::GRID_COLS;
+    }
+
+    public function getCollerPositions(string $cardColor): array
+    {
+        $targetColor = $this->getOpponentColor($cardColor);
+        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+
+        $targets = $this->getObjectListFromDB(
+            "SELECT `row`, `col` FROM duelly_board WHERE " .
+            "(piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$targetColor') " .
+            "OR piece_type = '" . self::PIECE_BLOCKER . "'"
+        );
+
+        $positions = [];
+        $seen = [];
+        foreach ($targets as $t) {
+            foreach ($directions as $d) {
+                $r = (int)$t['row'] + $d[0];
+                $c = (int)$t['col'] + $d[1];
+                $key = "$r,$c";
+                if ($r >= 0 && $r < self::GRID_ROWS && $c >= 0 && $c < self::GRID_COLS
+                    && !isset($seen[$key]) && $this->isPositionFree($r, $c)) {
+                    $positions[] = ['row' => $r, 'col' => $c];
+                    $seen[$key] = true;
+                }
+            }
+        }
+        return $positions;
+    }
+
+    public function getDeplacerMoves(string $color): array
+    {
+        $volants = $this->getObjectListFromDB(
+            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'"
+        );
+
+        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+        $moves = [];
+        foreach ($volants as $v) {
+            $dests = [];
+            foreach ($directions as $d) {
+                $r = (int)$v['row'] + $d[0];
+                $c = (int)$v['col'] + $d[1];
+                if ($r >= 0 && $r < self::GRID_ROWS && $c >= 0 && $c < self::GRID_COLS
+                    && $this->isPositionFree($r, $c)) {
+                    $dests[] = ['row' => $r, 'col' => $c];
+                }
+            }
+            if (!empty($dests)) {
+                $moves[(int)$v['id']] = $dests;
+            }
+        }
+        return $moves;
+    }
+
+    public function getVolerTargets(string $color): array
+    {
+        return $this->getObjectListFromDB(
+            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'"
+        );
+    }
+
+    public function getAvailableBlockers(): array
+    {
+        return $this->getObjectListFromDB(
+            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_BLOCKER . "' AND piece_color = '" . self::BLOCKER_LIGHT . "'"
+        );
+    }
+
+    /**
+     * Check for a winning alignment. Returns winning color or null.
+     */
+    public function checkWin(): ?string
+    {
+        foreach ([self::COLOR_RED, self::COLOR_BLUE] as $color) {
+            if ($this->hasWinningAlignment($color)) {
+                return $color;
+            }
+        }
+        return null;
+    }
+
+    public function hasWinningAlignment(string $color): bool
+    {
+        $volants = $this->getObjectListFromDB(
+            "SELECT `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'"
+        );
+
+        if (count($volants) < 5) return false;
+
+        $set = [];
+        foreach ($volants as $v) {
+            $set[(int)$v['row'] . ',' . (int)$v['col']] = true;
+        }
+
+        // Horizontal lines of 5
+        for ($r = 0; $r < self::GRID_ROWS; $r++) {
+            for ($c = 0; $c <= self::GRID_COLS - 5; $c++) {
+                $found = true;
+                for ($i = 0; $i < 5; $i++) {
+                    if (!isset($set["$r," . ($c + $i)])) { $found = false; break; }
+                }
+                if ($found) return true;
+            }
+        }
+
+        // Vertical lines of 5
+        for ($c = 0; $c < self::GRID_COLS; $c++) {
+            for ($r = 0; $r <= self::GRID_ROWS - 5; $r++) {
+                $found = true;
+                for ($i = 0; $i < 5; $i++) {
+                    if (!isset($set[($r + $i) . ",$c"])) { $found = false; break; }
+                }
+                if ($found) return true;
+            }
+        }
+
+        // Diagonal top-left to bottom-right
+        for ($r = 0; $r <= self::GRID_ROWS - 5; $r++) {
+            for ($c = 0; $c <= self::GRID_COLS - 5; $c++) {
+                $found = true;
+                for ($i = 0; $i < 5; $i++) {
+                    if (!isset($set[($r + $i) . ',' . ($c + $i)])) { $found = false; break; }
+                }
+                if ($found) return true;
+            }
+        }
+
+        // Diagonal top-right to bottom-left
+        for ($r = 0; $r <= self::GRID_ROWS - 5; $r++) {
+            for ($c = 4; $c < self::GRID_COLS; $c++) {
+                $found = true;
+                for ($i = 0; $i < 5; $i++) {
+                    if (!isset($set[($r + $i) . ',' . ($c - $i)])) { $found = false; break; }
+                }
+                if ($found) return true;
+            }
+        }
+
+        // 3x2 rectangle (6 volants)
+        for ($r = 0; $r <= self::GRID_ROWS - 2; $r++) {
+            for ($c = 0; $c <= self::GRID_COLS - 3; $c++) {
+                $found = true;
+                for ($dr = 0; $dr < 2; $dr++) {
+                    for ($dc = 0; $dc < 3; $dc++) {
+                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) { $found = false; break 2; }
+                    }
+                }
+                if ($found) return true;
+            }
+        }
+
+        // 2x3 rectangle (6 volants)
+        for ($r = 0; $r <= self::GRID_ROWS - 3; $r++) {
+            for ($c = 0; $c <= self::GRID_COLS - 2; $c++) {
+                $found = true;
+                for ($dr = 0; $dr < 3; $dr++) {
+                    for ($dc = 0; $dc < 2; $dc++) {
+                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) { $found = false; break 2; }
+                    }
+                }
+                if ($found) return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function getPlayerIdByGameColor(string $gameColor): int
+    {
+        $hexColor = array_search($gameColor, self::PLAYER_COLOR_MAP);
+        return (int)$this->getUniqueValueFromDB(
+            "SELECT player_id FROM player WHERE player_color = '$hexColor'"
+        );
+    }
+
+    public function moveBlocker(int $blockerId, int $toRow, int $toCol): void
+    {
+        $lastBlockerId = (int)$this->bga->globals->get('last_blocker_id');
+
+        // Turn previously dark blocker back to light [H4]
+        if ($lastBlockerId > 0) {
+            $this->DbQuery(
+                "UPDATE duelly_board SET piece_color = '" . self::BLOCKER_LIGHT . "' WHERE id = $lastBlockerId"
+            );
+        }
+
+        // Move the selected blocker and turn it dark
+        $this->DbQuery(
+            "UPDATE duelly_board SET `row` = $toRow, `col` = $toCol, piece_color = '" . self::BLOCKER_DARK . "' WHERE id = $blockerId"
+        );
+
+        $this->bga->globals->set('last_blocker_id', $blockerId);
+    }
+
+    public function upgradeTableDb($from_version) {}
+}

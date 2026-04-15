@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+namespace Bga\Games\Duelly\States;
+
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\UserException;
+use Bga\Games\Duelly\Game;
+
+class PlaceVolant extends GameState
+{
+    function __construct(protected Game $game)
+    {
+        parent::__construct($game, id: 20, type: StateType::ACTIVE_PLAYER);
+    }
+
+    public function getArgs(): array
+    {
+        $card = $this->game->bga->globals->get('current_card');
+        $cardColor = $this->game->getCardColor($card['type']);
+        $isBlack = ($cardColor === null);
+
+        return [
+            'card' => $card,
+            'cardColor' => $cardColor,
+            'isBlack' => $isBlack,
+            'freePositions' => $this->game->getFreePositions(),
+        ];
+    }
+
+    #[PossibleAction]
+    public function actPlaceVolant(int $row, int $col, string $chosenColor): string
+    {
+        $playerId = (int)$this->game->getActivePlayerId();
+        $card = $this->game->bga->globals->get('current_card');
+        $cardColor = $this->game->getCardColor($card['type']);
+        $cardAction = $this->game->getCardAction($card['type']);
+
+        // For black cards, player chooses color
+        if ($cardColor === null) {
+            if ($chosenColor !== Game::COLOR_RED && $chosenColor !== Game::COLOR_BLUE) {
+                throw new UserException('Invalid color choice');
+            }
+            $volantColor = $chosenColor;
+        } else {
+            $volantColor = $cardColor;
+        }
+
+        // Validate position
+        if ($row < 0 || $row >= Game::GRID_ROWS || $col < 0 || $col >= Game::GRID_COLS) {
+            throw new UserException('Invalid position');
+        }
+        if (!$this->game->isPositionFree($row, $col)) {
+            throw new UserException('Position is occupied');
+        }
+
+        // Place the volant
+        $this->game->DbQuery(sprintf(
+            "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
+            $row, $col, Game::PIECE_VOLANT, $volantColor
+        ));
+
+        // Move card to discard
+        $this->game->cards->moveCard((int)$card['id'], 'discard');
+
+        // Stats
+        $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+
+        // Notify
+        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant'), [
+            'player_id' => $playerId,
+            'player_name' => $this->game->getPlayerNameById($playerId),
+            'color' => $volantColor,
+            'row' => $row,
+            'col' => $col,
+            'card' => $card,
+        ]);
+
+        // Check for win [H11] — immediate, before blocker action
+        $winner = $this->game->checkWin();
+        if ($winner !== null) {
+            $winnerId = $this->game->getPlayerIdByGameColor($winner);
+            $this->game->bga->playerScore->set($winnerId, 1);
+            return EndScore::class;
+        }
+
+        // Blocker action if placed opponent's color
+        $playerColor = $this->game->getPlayerGameColor($playerId);
+        $needsBlocker = ($volantColor !== $playerColor);
+        $isPiocher = ($cardAction === 'piocher');
+
+        if ($needsBlocker && !empty($this->game->getAvailableBlockers())) {
+            $this->game->bga->globals->set('needs_blocker_action', true);
+            if ($isPiocher) {
+                $this->game->bga->globals->set('pending_piocher', true);
+            }
+            return MoveBlocker::class;
+        }
+
+        if ($isPiocher) {
+            return PiocherExtra::class;
+        }
+
+        return NextPlayer::class;
+    }
+
+    function zombie(int $playerId): string
+    {
+        $args = $this->getArgs();
+        $freePositions = $args['freePositions'];
+        if (empty($freePositions)) {
+            return NextPlayer::class;
+        }
+        $pos = $freePositions[array_rand($freePositions)];
+        $color = $args['cardColor'] ?? Game::COLOR_RED;
+        return $this->actPlaceVolant((int)$pos['row'], (int)$pos['col'], $color);
+    }
+}
