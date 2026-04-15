@@ -563,11 +563,23 @@ export class Game {
         const fromCol = parseInt(args.fromCol, 10);
         const toRow = parseInt(args.toRow, 10);
         const toCol = parseInt(args.toCol, 10);
+        const previousDarkId = parseInt(args.previousDarkId, 10);
 
+        // Turn previous dark blocker back to light [H4]
+        if (previousDarkId > 0) {
+            const prevEl = document.getElementById(`duelly-blocker-${previousDarkId}`);
+            if (prevEl) {
+                prevEl.classList.remove('duelly-blocker-dark');
+                prevEl.classList.add('duelly-blocker-light');
+            }
+        }
+
+        // Remove moved blocker from old position
         const oldCell = document.getElementById(`duelly-cell-${fromRow}-${fromCol}`);
         const blockerEl = oldCell?.querySelector('.duelly-blocker');
         if (blockerEl) blockerEl.remove();
 
+        // Place at new position as dark
         const piece = {
             id: args.blocker_id,
             row: toRow,

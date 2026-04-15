@@ -79,6 +79,9 @@ class MoveBlocker extends GameState
             throw new UserException('Position is occupied');
         }
 
+        // Get previous dark blocker ID before moving [H4]
+        $previousDarkId = (int)$this->game->bga->globals->get('last_blocker_id');
+
         // Move the blocker
         $this->game->moveBlocker($blocker_id, $row, $col);
         // $this->game->bga->playerStats->inc('blockers_moved', 1, $playerId);
@@ -91,6 +94,7 @@ class MoveBlocker extends GameState
             'fromCol' => (int)$blockerPiece['col'],
             'toRow' => $row,
             'toCol' => $col,
+            'previousDarkId' => $previousDarkId,
         ]);
 
         $this->game->bga->globals->set('needs_blocker_action', false);
