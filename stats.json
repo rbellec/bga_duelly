@@ -1,0 +1,31 @@
+{
+    "table": {
+        "turns_number": {
+            "id": 10,
+            "name": "Number of turns",
+            "type": "int"
+        }
+    },
+    "player": {
+        "volants_placed": {
+            "id": 10,
+            "name": "Volants placed",
+            "type": "int"
+        },
+        "volants_moved": {
+            "id": 11,
+            "name": "Volants moved",
+            "type": "int"
+        },
+        "volants_stolen": {
+            "id": 12,
+            "name": "Volants stolen",
+            "type": "int"
+        },
+        "blockers_moved": {
+            "id": 13,
+            "name": "Blockers moved",
+            "type": "int"
+        }
+    }
+}
