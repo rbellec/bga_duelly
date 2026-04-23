@@ -129,7 +129,8 @@
 
 #duelly-deck,
 #duelly-current-card,
-#duelly-discard {
+#duelly-discard,
+.duelly-river-card {
     width: 100px;
     height: 140px;
     border-radius: 8px;
@@ -141,6 +142,11 @@
     text-align: center;
     padding: 8px;
     box-sizing: border-box;
+}
+
+#duelly-river {
+    display: flex;
+    gap: 10px;
 }
 
 #duelly-deck {

@@ -59,6 +59,12 @@ class Game extends \Bga\GameFramework\Table
     public const OPT_MOVEMENT_CLASSIC = 1;    // 4 directions (orthogonal)
     public const OPT_MOVEMENT_EXTENDED = 2;   // 8 directions (+ diagonals)
 
+    // Card source variant
+    public const OPT_CARD_SOURCE = 101;
+    public const OPT_CARD_SOURCE_CLASSIC = 1;
+    public const OPT_CARD_SOURCE_RIVER = 2;
+    public const RIVER_SIZE = 2;
+
     // Player colors mapping (player_color hex => game color)
     public const PLAYER_COLOR_MAP = [
         'dc3545' => self::COLOR_RED,
@@ -158,7 +164,32 @@ class Game extends \Bga\GameFramework\Table
 
         $this->gamestate->changeActivePlayer($startingPlayerId);
 
+        // River variant: deal the initial face-up cards
+        if ($this->isRiverMode()) {
+            $this->refillRiver();
+        }
+
         return DrawCard::class;
+    }
+
+    public function isRiverMode(): bool
+    {
+        return (int)$this->bga->tableOptions->get(self::OPT_CARD_SOURCE) === self::OPT_CARD_SOURCE_RIVER;
+    }
+
+    public function getRiverCards(): array
+    {
+        return array_values($this->cards->getCardsInLocation('river'));
+    }
+
+    public function refillRiver(): array
+    {
+        $added = [];
+        while (count($this->getRiverCards()) < self::RIVER_SIZE
+            && $this->cards->countCardInLocation('deck') > 0) {
+            $added[] = $this->cards->pickCardForLocation('deck', 'river');
+        }
+        return $added;
     }
 
     public function getAllDatas(int $currentPlayerId): array
@@ -196,6 +227,10 @@ class Game extends \Bga\GameFramework\Table
         // Grid dimensions
         $result['gridRows'] = self::GRID_ROWS;
         $result['gridCols'] = self::GRID_COLS;
+
+        // River variant
+        $result['riverMode'] = $this->isRiverMode();
+        $result['river'] = $result['riverMode'] ? $this->getRiverCards() : [];
 
         return $result;
     }

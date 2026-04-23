@@ -16,6 +16,17 @@ class NextPlayer extends GameState
 
     public function onEnteringState(int $activePlayerId): mixed
     {
+        // River variant: refill face-up cards at end of turn
+        if ($this->game->isRiverMode()) {
+            $added = $this->game->refillRiver();
+            if (!empty($added)) {
+                $this->game->bga->notify->all('riverRefilled', '', [
+                    'river' => $this->game->getRiverCards(),
+                    'deckCount' => $this->game->cards->countCardInLocation('deck'),
+                ]);
+            }
+        }
+
         $this->game->giveExtraTime($activePlayerId);
         $this->game->activeNextPlayer();
         return DrawCard::class;

@@ -23,6 +23,11 @@ class DrawCard extends GameState
             return EndScore::class;
         }
 
+        // River variant: the player picks a card from the river / deck / saved
+        if ($this->game->isRiverMode()) {
+            return ChooseFromRiver::class;
+        }
+
         // Draw a card from the deck
         $card = $this->game->cards->pickCardForLocation('deck', 'drawn');
 

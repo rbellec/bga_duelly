@@ -35,6 +35,48 @@ class ChooseCardState {
     onLeavingState() {}
 }
 
+// ─── State: ChooseFromRiver (river variant) ───
+class ChooseFromRiverState {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) return;
+
+        this.bga.statusBar.setTitle(_('${you} must choose a card from the river, the deck, or your saved card'));
+
+        (args.river || []).forEach(card => {
+            this.bga.statusBar.addActionButton(
+                this.game.getCardLabel(card.type) + ' (' + _('river') + ')',
+                () => this.bga.actions.performAction('actChooseFromRiver', {
+                    source: 'river',
+                    card_id: parseInt(card.id, 10),
+                })
+            );
+        });
+
+        if (args.hiddenAvailable) {
+            this.bga.statusBar.addActionButton(
+                _('Blind pick from deck'),
+                () => this.bga.actions.performAction('actChooseFromRiver', { source: 'hidden', card_id: 0 }),
+                { color: 'secondary' }
+            );
+        }
+
+        if (args.savedCard) {
+            this.bga.statusBar.addActionButton(
+                this.game.getCardLabel(args.savedCard.type) + ' (' + _('saved') + ')',
+                () => this.bga.actions.performAction('actChooseFromRiver', {
+                    source: 'saved',
+                    card_id: parseInt(args.savedCard.id, 10),
+                }),
+                { color: 'secondary' }
+            );
+        }
+    }
+
+    onLeavingState() {}
+}
+
 // ─── State: PlaceVolant ───
 class PlaceVolantState {
     constructor(game, bga) { this.game = game; this.bga = bga; }
@@ -182,6 +224,7 @@ export class Game {
         // State classes
         this.bga.states.register('DrawCard', new DrawCardState(this, bga));
         this.bga.states.register('ChooseCard', new ChooseCardState(this, bga));
+        this.bga.states.register('ChooseFromRiver', new ChooseFromRiverState(this, bga));
         this.bga.states.register('PlaceVolant', new PlaceVolantState(this, bga));
         this.bga.states.register('PlaceColler', new PlaceCollerState(this, bga));
         this.bga.states.register('DeplacerVolant', new DeplacerVolantState(this, bga));
@@ -217,6 +260,7 @@ export class Game {
                 <div id="duelly-deck">
                     <span id="duelly-deck-count">${gamedatas.deckCount}</span>
                 </div>
+                ${gamedatas.riverMode ? '<div id="duelly-river"></div>' : ''}
                 <div id="duelly-current-card"></div>
                 <div id="duelly-discard"></div>
             </div>
@@ -253,6 +297,11 @@ export class Game {
         // Show discard top
         if (gamedatas.topDiscard) {
             this.showDiscard(gamedatas.topDiscard);
+        }
+
+        // River variant: render face-up cards
+        if (gamedatas.riverMode) {
+            this.renderRiver(gamedatas.river || []);
         }
 
         // Notifications
@@ -316,6 +365,19 @@ export class Game {
         if (!area) return;
         area.className = `duelly-card duelly-card-${card.type}`;
         area.textContent = this.getCardLabel(card.type);
+    }
+
+    renderRiver(river) {
+        const area = document.getElementById('duelly-river');
+        if (!area) return;
+        area.innerHTML = '';
+        river.forEach(card => {
+            const el = document.createElement('div');
+            el.className = `duelly-card duelly-card-${card.type} duelly-river-card`;
+            el.dataset.cardId = card.id;
+            el.textContent = this.getCardLabel(card.type);
+            area.appendChild(el);
+        });
     }
 
     // ─── Highlight helpers ───
@@ -505,6 +567,13 @@ export class Game {
 
     async notif_cardDrawn(args) {
         this.showCurrentCard(args.card);
+        const deckCount = document.getElementById('duelly-deck-count');
+        if (deckCount) deckCount.textContent = args.deckCount;
+        if (args.river) this.renderRiver(args.river);
+    }
+
+    async notif_riverRefilled(args) {
+        this.renderRiver(args.river);
         const deckCount = document.getElementById('duelly-deck-count');
         if (deckCount) deckCount.textContent = args.deckCount;
     }

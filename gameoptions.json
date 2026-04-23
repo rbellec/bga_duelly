@@ -6,5 +6,13 @@
             "2": { "name": "Extended (8 directions)", "tmdisplay": "Extended movement", "description": "Volants move in all directions including diagonals" }
         },
         "default": 1
+    },
+    "101": {
+        "name": "Card source",
+        "values": {
+            "1": { "name": "Classic (deck only)", "tmdisplay": "Classic draw", "description": "Each turn, the top card of the deck is drawn automatically" },
+            "2": { "name": "River (2 face-up + deck)", "tmdisplay": "River variant", "description": "Each turn, choose one of the 2 face-up cards or blindly pick the top of the deck" }
+        },
+        "default": 1
     }
 }
