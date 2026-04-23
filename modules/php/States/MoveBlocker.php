@@ -18,31 +18,9 @@ class MoveBlocker extends GameState
 
     public function getArgs(): array
     {
-        $blockers = $this->game->getAvailableBlockers();
-
-        // For each blocker, compute adjacent free positions (max 1 step, 8 directions)
-        $blockerMoves = [];
-        foreach ($blockers as $b) {
-            $dests = [];
-            for ($dr = -1; $dr <= 1; $dr++) {
-                for ($dc = -1; $dc <= 1; $dc++) {
-                    if ($dr === 0 && $dc === 0) continue;
-                    $r = (int)$b['row'] + $dr;
-                    $c = (int)$b['col'] + $dc;
-                    if ($r >= 0 && $r < Game::GRID_ROWS && $c >= 0 && $c < Game::GRID_COLS
-                        && $this->game->isPositionFree($r, $c)) {
-                        $dests[] = ['row' => $r, 'col' => $c];
-                    }
-                }
-            }
-            if (!empty($dests)) {
-                $blockerMoves[(int)$b['id']] = $dests;
-            }
-        }
-
         return [
-            'blockers' => $blockers,
-            'blockerMoves' => $blockerMoves,
+            'blockers' => $this->game->getAvailableBlockers(),
+            'freePositions' => $this->game->getFreePositions(),
         ];
     }
 
@@ -66,14 +44,9 @@ class MoveBlocker extends GameState
             throw new UserException('Invalid blocker');
         }
 
-        // Validate destination [H3] — must be adjacent (max 1 step, 8 directions) and free
+        // Validate destination [H3] — any free cell on the board
         if ($row < 0 || $row >= Game::GRID_ROWS || $col < 0 || $col >= Game::GRID_COLS) {
             throw new UserException('Invalid position');
-        }
-        $dr = abs($row - (int)$blockerPiece['row']);
-        $dc = abs($col - (int)$blockerPiece['col']);
-        if ($dr > 1 || $dc > 1 || ($dr === 0 && $dc === 0)) {
-            throw new UserException('Blocker can only move 1 step');
         }
         if (!$this->game->isPositionFree($row, $col)) {
             throw new UserException('Position is occupied');

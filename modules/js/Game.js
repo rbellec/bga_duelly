@@ -158,7 +158,7 @@ class MoveBlockerState {
         this.game.blockerMode = true;
         this.game.availableBlockers = args.blockers;
         this.game.highlightBlockers(args.blockers);
-        this.game.blockerMoves = args.blockerMoves;
+        this.game.blockerFreePositions = args.freePositions;
     }
 
     onLeavingState() {
@@ -166,7 +166,7 @@ class MoveBlockerState {
         this.game.blockerMode = false;
         this.game.selectedBlockerId = null;
         this.game.availableBlockers = null;
-        this.game.blockerMoves = null;
+        this.game.blockerFreePositions = null;
     }
 }
 
@@ -197,7 +197,7 @@ export class Game {
         this.blockerMode = false;
         this.selectedBlockerId = null;
         this.availableBlockers = null;
-        this.blockerMoves = null;
+        this.blockerFreePositions = null;
     }
 
     setup(gamedatas) {
@@ -412,7 +412,7 @@ export class Game {
         // Blocker mode: selecting destination for blocker
         if (this.blockerMode && this.selectedBlockerId) {
             const cell = document.getElementById(`duelly-cell-${row}-${col}`);
-            if (cell && cell.classList.contains('duelly-destination')) {
+            if (cell && cell.classList.contains('duelly-selectable')) {
                 this.bga.actions.performAction('actMoveBlocker', {
                     blocker_id: this.selectedBlockerId,
                     row: row,
@@ -430,8 +430,7 @@ export class Game {
                 this.selectedBlockerId = parseInt(blockerEl.dataset.pieceId, 10);
                 this.clearHighlights();
                 blockerEl.classList.add('duelly-selected');
-                const dests = this.blockerMoves?.[this.selectedBlockerId];
-                if (dests) this.highlightDestinations(dests);
+                this.highlightFreePositions(this.blockerFreePositions);
                 this.bga.statusBar.setTitle(_('${you} must choose where to place the blocker'));
                 return;
             }
