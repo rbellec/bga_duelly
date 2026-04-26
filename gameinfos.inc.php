@@ -31,11 +31,7 @@ $gameinfos = [
         'min' => 740,
     ],
 
-    'is_beta' => 1,
-    'complexity' => 2,
-    'luck' => 3,
-    'strategy' => 3,
-    'diplomacy' => 0,
-
+    // Ratings (complexity/luck/strategy/diplomacy) and beta flag are now set
+    // via the Game Metadata Manager in BGA Studio — see doc/BGA_METADATA.md
     'exception_on_warning' => true,
 ];
