@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Bga\Games\Duelly;
 
+use Bga\GameFramework\Table;
+use Bga\GameFramework\Components\Deck;
 use Bga\Games\Duelly\States\DrawCard;
 
-class Game extends \Bga\GameFramework\Table
+class Game extends Table
 {
+    public $bga;
+    public $gamestate;
     // Grid dimensions (7x7 = 49 intersections)
     public const GRID_ROWS = 7;
     public const GRID_COLS = 7;
@@ -72,11 +76,10 @@ class Game extends \Bga\GameFramework\Table
         '2b7de9' => self::COLOR_BLUE,
     ];
 
-    public \Bga\GameFramework\Components\Deck $cards;
+    public Deck $cards;
 
     public function __construct()
     {
-        parent::__construct();
         $this->cards = $this->deckFactory->createDeck('duelly_card');
         $this->cards->autoreshuffle = true;
     }
@@ -93,7 +96,7 @@ class Game extends \Bga\GameFramework\Table
             $query_values[] = vsprintf("(%s, '%s', '%s')", [
                 $player_id,
                 $color,
-                addslashes($player['player_name']),
+                addslashes((string) $player['player_name']),
             ]);
         }
 
@@ -380,7 +383,7 @@ class Game extends \Bga\GameFramework\Table
                     $dests[] = ['row' => $r, 'col' => $c];
                 }
             }
-            if (!empty($dests)) {
+            if ($dests !== []) {
                 $moves[(int) $v['id']] = $dests;
             }
         }
@@ -395,7 +398,7 @@ class Game extends \Bga\GameFramework\Table
         $opt = (int) $this->bga->tableOptions->get(self::OPT_MOVEMENT);
         $dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
         if ($opt === self::OPT_MOVEMENT_EXTENDED) {
-            $dirs = array_merge($dirs, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+            return array_merge($dirs, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
         }
         return $dirs;
     }

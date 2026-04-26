@@ -95,7 +95,7 @@ class PlaceVolant extends GameState
         $needsBlocker = ($volantColor !== $playerColor);
         $isPiocher = ($cardAction === 'piocher');
 
-        if ($needsBlocker && !empty($this->game->getAvailableBlockers())) {
+        if ($needsBlocker && $this->game->getAvailableBlockers() !== []) {
             $this->game->bga->globals->set('needs_blocker_action', true);
             if ($isPiocher) {
                 $this->game->bga->globals->set('pending_piocher', true);

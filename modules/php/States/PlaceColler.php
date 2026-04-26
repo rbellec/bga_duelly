@@ -24,7 +24,7 @@ class PlaceColler extends GameState
         $collerPositions = $this->game->getCollerPositions($cardColor);
 
         // Fallback: if no valid coller position, use all free positions
-        if (empty($collerPositions)) {
+        if ($collerPositions === []) {
             $collerPositions = $this->game->getFreePositions();
         }
 
@@ -88,7 +88,7 @@ class PlaceColler extends GameState
         $playerColor = $this->game->getPlayerGameColor($playerId);
         $needsBlocker = ($cardColor !== $playerColor);
 
-        if ($needsBlocker && !empty($this->game->getAvailableBlockers())) {
+        if ($needsBlocker && $this->game->getAvailableBlockers() !== []) {
             $this->game->bga->globals->set('needs_blocker_action', true);
             return MoveBlocker::class;
         }

@@ -63,7 +63,7 @@ class DrawCard extends GameState
     public static function resolveCard(array $card): string
     {
         $cardType = $card['type'];
-        $action = explode('_', $cardType)[0];
+        $action = explode('_', (string) $cardType)[0];
 
         return match ($action) {
             'volant' => PlaceVolant::class,

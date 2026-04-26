@@ -27,7 +27,7 @@ class VolerVolant extends GameState
             'card' => $card,
             'cardColor' => $cardColor,
             'targets' => $targets,
-            'hasTargets' => !empty($targets),
+            'hasTargets' => $targets !== [],
         ];
     }
 
@@ -115,7 +115,7 @@ class VolerVolant extends GameState
         }
 
         $playerColor = $this->game->getPlayerGameColor($playerId);
-        if ($cardColor !== $playerColor && !empty($this->game->getAvailableBlockers())) {
+        if ($cardColor !== $playerColor && $this->game->getAvailableBlockers() !== []) {
             $this->game->bga->globals->set('needs_blocker_action', true);
             return MoveBlocker::class;
         }
@@ -128,7 +128,7 @@ class VolerVolant extends GameState
         $args = $this->getArgs();
         if (!$args['hasTargets']) {
             $free = $this->game->getFreePositions();
-            if (!empty($free)) {
+            if ($free !== []) {
                 $pos = $free[array_rand($free)];
                 return $this->actFallbackPlace((int) $pos['row'], (int) $pos['col']);
             }

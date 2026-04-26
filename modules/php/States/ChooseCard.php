@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Duelly\States;
 
+use Bga\GameFramework\UserException;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\StateType;
@@ -51,7 +52,7 @@ class ChooseCard extends GameState
             $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
             $chosenCard = $this->game->cards->getCard($savedCardId);
         } else {
-            throw new \Bga\GameFramework\UserException('Invalid card choice');
+            throw new UserException('Invalid card choice');
         }
 
         // Move chosen card to "drawn" location

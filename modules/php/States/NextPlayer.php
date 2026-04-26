@@ -20,7 +20,7 @@ class NextPlayer extends GameState
         // River variant: refill face-up cards at end of turn
         if ($this->game->isRiverMode()) {
             $added = $this->game->refillRiver();
-            if (!empty($added)) {
+            if ($added !== []) {
                 $this->game->bga->notify->all('riverRefilled', '', [
                     'river' => $this->game->getRiverCards(),
                     'deckCount' => $this->game->cards->countCardInLocation('deck'),

@@ -27,7 +27,7 @@ class DeplacerVolant extends GameState
             'card' => $card,
             'cardColor' => $cardColor,
             'moves' => $moves,
-            'hasMoves' => !empty($moves),
+            'hasMoves' => $moves !== [],
         ];
     }
 
@@ -133,7 +133,7 @@ class DeplacerVolant extends GameState
 
         // Blocker action if placed opponent's color
         $playerColor = $this->game->getPlayerGameColor($playerId);
-        if ($cardColor !== $playerColor && !empty($this->game->getAvailableBlockers())) {
+        if ($cardColor !== $playerColor && $this->game->getAvailableBlockers() !== []) {
             $this->game->bga->globals->set('needs_blocker_action', true);
             return MoveBlocker::class;
         }
@@ -146,7 +146,7 @@ class DeplacerVolant extends GameState
         $args = $this->getArgs();
         if (!$args['hasMoves']) {
             $free = $this->game->getFreePositions();
-            if (!empty($free)) {
+            if ($free !== []) {
                 $pos = $free[array_rand($free)];
                 return $this->actFallbackPlace((int) $pos['row'], (int) $pos['col']);
             }

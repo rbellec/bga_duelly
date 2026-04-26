@@ -23,7 +23,7 @@ class ChooseFromRiver extends GameState
         $savedCardId = (int) $this->game->getObjectFromDB(
             "SELECT saved_card_id FROM player WHERE player_id = $playerId",
         )['saved_card_id'];
-        $savedCard = $savedCardId ? $this->game->cards->getCard($savedCardId) : null;
+        $savedCard = $savedCardId !== 0 ? $this->game->cards->getCard($savedCardId) : null;
 
         return [
             'river' => $this->game->getRiverCards(),
@@ -92,7 +92,7 @@ class ChooseFromRiver extends GameState
     public function zombie(int $playerId): string
     {
         $river = $this->game->getRiverCards();
-        if (!empty($river)) {
+        if ($river !== []) {
             return $this->actChooseFromRiver('river', (int) $river[0]['id']);
         }
         if ($this->game->cards->countCardInLocation('deck') > 0) {
@@ -101,7 +101,7 @@ class ChooseFromRiver extends GameState
         $savedCardId = (int) $this->game->getObjectFromDB(
             "SELECT saved_card_id FROM player WHERE player_id = $playerId",
         )['saved_card_id'];
-        if ($savedCardId) {
+        if ($savedCardId !== 0) {
             return $this->actChooseFromRiver('saved', $savedCardId);
         }
         return NextPlayer::class;
