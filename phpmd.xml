@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="BGA Duelly PHPMD ruleset"
+         xmlns="http://pmd.sf.net/ruleset/1.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0 http://pmd.sf.net/ruleset_xml_schema.xsd"
+         xsi:noNamespaceSchemaLocation="http://pmd.sf.net/ruleset_xml_schema.xsd">
+
+    <description>
+        PHPMD ruleset for BGA Duelly. Focused on signaling complexity and dead code,
+        while tolerating BGA conventions (short ids, framework callbacks).
+    </description>
+
+    <exclude-pattern>*/bga_initial_code_template/*</exclude-pattern>
+    <exclude-pattern>*/stubs/*</exclude-pattern>
+
+    <rule ref="rulesets/cleancode.xml">
+        <!-- BGA framework uses static factories and globals; pragmatic exclusions -->
+        <exclude name="StaticAccess"/>
+        <exclude name="ElseExpression"/>
+    </rule>
+
+    <rule ref="rulesets/codesize.xml"/>
+
+    <rule ref="rulesets/design.xml">
+        <exclude name="CouplingBetweenObjects"/>
+    </rule>
+
+    <rule ref="rulesets/naming.xml">
+        <!-- BGA conventions: short ids ($id, $pid), camelCase mix with snake_case from DB -->
+        <exclude name="ShortVariable"/>
+        <exclude name="LongVariable"/>
+    </rule>
+
+    <rule ref="rulesets/unusedcode.xml"/>
+
+</ruleset>

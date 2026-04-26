@@ -2,3 +2,6 @@
 *.swp
 *.swo
 *~
+
+# PHP quality tools — cache files
+.php-cs-fixer.cache

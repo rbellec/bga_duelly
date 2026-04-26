@@ -1,0 +1,1279 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to property \$autoreshuffle on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/Game.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Binary operation "\+" between int and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: modules/php/Game.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '','' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:reloadPlayersBasicInfos\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to method countCardInLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to method createCards\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to method getCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to method getCardOnTop\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to method getCardsInLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to method pickCardForLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/Game.php
+
+		-
+			message: '#^Call to method shuffle\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot access offset ''player_color'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot access offset ''player_name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot access offset 1 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot call method changeActivePlayer\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot call method createDeck\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 18
+			path: modules/php/Game.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getAllDatas\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getAvailableBlockers\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getCollerPositions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getDeplacerMoves\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getFreePositions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getMovementDirections\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getPieceAt\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getRiverCards\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:getVolerTargets\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:refillRiver\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:setupNewGame\(\) has parameter \$options with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:setupNewGame\(\) has parameter \$players with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:upgradeTableDb\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\Game\:\:upgradeTableDb\(\) has parameter \$from_version with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Offset ''player_color'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Offset ''player_id'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_shift expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_values expects array\<T\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Parameter \#1 \$cardType of method Bga\\Games\\Duelly\\Game\:\:getCardColor\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Parameter \#1 \$string of function addslashes expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Parameter \#2 \$values of function vsprintf expects array\<bool\|float\|int\|string\|null\>, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Property Bga\\Games\\Duelly\\Game\:\:\$cards \(Bga\\GameFramework\\Components\\Deck\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Property Bga\\Games\\Duelly\\Game\:\:\$cards has unknown class Bga\\GameFramework\\Components\\Deck as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Game.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 5
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Call to method getCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Call to method insertCardOnExtremePosition\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Call to method moveCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Call to protected method getObjectFromDB\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 5
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseCard\:\:getArgs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Offset ''saved_card_id'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Parameter \#1 \$card of static method Bga\\Games\\Duelly\\States\\DrawCard\:\:resolveCard\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/ChooseCard.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 2
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to method countCardInLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 4
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to method getCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 3
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to method moveCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to method pickCardForLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Call to protected method getObjectFromDB\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 3
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Cannot access offset ''location'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseFromRiver\:\:getArgs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseFromRiver\:\:takeFromDeck\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseFromRiver\:\:takeFromDeck\(\) should return array but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseFromRiver\:\:takeFromRiver\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseFromRiver\:\:takeFromRiver\(\) should return array but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseFromRiver\:\:takeSaved\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\ChooseFromRiver\:\:takeSaved\(\) should return array but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Offset ''saved_card_id'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: modules/php/States/ChooseFromRiver.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 8
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Call to method moveCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Call to protected method getObjectFromDB\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot access offset ''col'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot access offset ''row'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot access offset int\|string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 10
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\DeplacerVolant\:\:getArgs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Offset ''col'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Offset ''row'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Parameter \#1 \$cardType of method Bga\\Games\\Duelly\\Game\:\:getCardColor\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Parameter \#1 \$color of method Bga\\Games\\Duelly\\Game\:\:getDeplacerMoves\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Parameter \#1 \$input of function array_rand expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Parameter \#1 \$volant_id of method Bga\\Games\\Duelly\\States\\DeplacerVolant\:\:actDeplacerVolant\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/DeplacerVolant.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 2
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Call to method countCardInLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Call to method pickCardForLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Call to protected method getObjectFromDB\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\DrawCard\:\:resolveCard\(\) has parameter \$card with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Offset ''saved_card_id'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Parameter \#1 \$card of static method Bga\\Games\\Duelly\\States\\DrawCard\:\:resolveCard\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/DrawCard.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 5
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot access offset ''col'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot access offset ''row'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot access offset int\|string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 7
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\MoveBlocker\:\:getArgs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Parameter \#1 \$input of function array_rand expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/php/States/MoveBlocker.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 1
+			path: modules/php/States/NextPlayer.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:activeNextPlayer\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/NextPlayer.php
+
+		-
+			message: '#^Call to method countCardInLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/NextPlayer.php
+
+		-
+			message: '#^Call to protected method giveExtraTime\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/NextPlayer.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/NextPlayer.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 2
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Call to method countCardInLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Call to method pickCardForLocation\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Cannot call method player\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Part \$extraCard\[''id''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: modules/php/States/PiocherExtra.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 5
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Call to method moveCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot access offset ''col'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot access offset ''row'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot access offset int\|string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 5
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\PlaceColler\:\:getArgs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Parameter \#1 \$cardColor of method Bga\\Games\\Duelly\\Game\:\:getCollerPositions\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Parameter \#1 \$cardType of method Bga\\Games\\Duelly\\Game\:\:getCardColor\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Parameter \#1 \$input of function array_rand expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 6
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Call to method moveCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot access offset ''col'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot access offset ''row'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot access offset int\|string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\PlaceVolant\:\:getArgs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Parameter \#1 \$cardType of method Bga\\Games\\Duelly\\Game\:\:getCardAction\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Parameter \#1 \$cardType of method Bga\\Games\\Duelly\\Game\:\:getCardColor\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Parameter \#1 \$input of function array_rand expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Parameter \#3 \$chosenColor of method Bga\\Games\\Duelly\\States\\PlaceVolant\:\:actPlaceVolant\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/PlaceVolant.php
+
+		-
+			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
+			identifier: property.protected
+			count: 7
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Call to an undefined method Bga\\Games\\Duelly\\Game\:\:getPlayerNameById\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Call to method moveCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
+			identifier: class.notFound
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
+			identifier: method.protected
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot access offset ''col'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot access offset ''row'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot access offset int\|string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 8
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Function clienttranslate not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Method Bga\\Games\\Duelly\\States\\VolerVolant\:\:getArgs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Parameter \#1 \$cardType of method Bga\\Games\\Duelly\\Game\:\:getCardColor\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Parameter \#1 \$color of method Bga\\Games\\Duelly\\Game\:\:getVolerTargets\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Parameter \#1 \$input of function array_rand expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/VolerVolant.php

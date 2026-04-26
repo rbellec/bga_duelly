@@ -1,0 +1,20 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: max
+    paths:
+        - modules/php
+        - gameinfos.inc.php
+    excludePaths:
+        - bga_initial_code_template
+    bootstrapFiles:
+        - stubs/bga-framework.stub.php
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # BGA framework dynamic property access on $this->bga (set by framework at runtime)
+        - identifier: property.notFound
+          path: modules/php/*
+        # BGA Deck component is loaded by the framework, not via Composer autoload
+        - '#^Class .*Deck.*not found#'
