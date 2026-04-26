@@ -1,17 +1,18 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bga\Games\Duelly\States;
 
-use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\StateType;
 use Bga\GameFramework\UserException;
 use Bga\Games\Duelly\Game;
 
 class MoveBlocker extends GameState
 {
-    function __construct(protected Game $game)
+    public function __construct(protected Game $game)
     {
         parent::__construct($game, id: 40, type: StateType::ACTIVE_PLAYER);
     }
@@ -27,14 +28,14 @@ class MoveBlocker extends GameState
     #[PossibleAction]
     public function actMoveBlocker(int $blocker_id, int $row, int $col): string
     {
-        $playerId = (int)$this->game->getActivePlayerId();
+        $playerId = (int) $this->game->getActivePlayerId();
 
         // Validate blocker
         $blockers = $this->game->getAvailableBlockers();
         $validBlocker = false;
         $blockerPiece = null;
         foreach ($blockers as $b) {
-            if ((int)$b['id'] === $blocker_id) {
+            if ((int) $b['id'] === $blocker_id) {
                 $validBlocker = true;
                 $blockerPiece = $b;
                 break;
@@ -53,7 +54,7 @@ class MoveBlocker extends GameState
         }
 
         // Get previous dark blocker ID before moving [H4]
-        $previousDarkId = (int)$this->game->bga->globals->get('last_blocker_id');
+        $previousDarkId = (int) $this->game->bga->globals->get('last_blocker_id');
 
         // Move the blocker
         $this->game->moveBlocker($blocker_id, $row, $col);
@@ -63,8 +64,8 @@ class MoveBlocker extends GameState
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
             'blocker_id' => $blocker_id,
-            'fromRow' => (int)$blockerPiece['row'],
-            'fromCol' => (int)$blockerPiece['col'],
+            'fromRow' => (int) $blockerPiece['row'],
+            'fromCol' => (int) $blockerPiece['col'],
             'toRow' => $row,
             'toCol' => $col,
             'previousDarkId' => $previousDarkId,
@@ -82,7 +83,7 @@ class MoveBlocker extends GameState
         return NextPlayer::class;
     }
 
-    function zombie(int $playerId): string
+    public function zombie(int $playerId): string
     {
         $args = $this->getArgs();
         $blockers = $args['blockers'];
@@ -92,6 +93,6 @@ class MoveBlocker extends GameState
         }
         $blocker = $blockers[array_rand($blockers)];
         $pos = $freePositions[array_rand($freePositions)];
-        return $this->actMoveBlocker((int)$blocker['id'], (int)$pos['row'], (int)$pos['col']);
+        return $this->actMoveBlocker((int) $blocker['id'], (int) $pos['row'], (int) $pos['col']);
     }
 }

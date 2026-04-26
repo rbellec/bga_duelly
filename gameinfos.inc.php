@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $gameinfos = [
     'game_name' => 'Duelly',
     'publisher' => '',

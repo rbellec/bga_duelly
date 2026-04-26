@@ -1,15 +1,16 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bga\Games\Duelly\States;
 
-use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\StateType;
 use Bga\Games\Duelly\Game;
 
 class PiocherExtra extends GameState
 {
-    function __construct(protected Game $game)
+    public function __construct(protected Game $game)
     {
         parent::__construct($game, id: 45, type: StateType::GAME);
     }
@@ -25,7 +26,7 @@ class PiocherExtra extends GameState
 
         // Save the card ID on the player
         $this->game->DbQuery(
-            "UPDATE player SET saved_card_id = {$extraCard['id']} WHERE player_id = $activePlayerId"
+            "UPDATE player SET saved_card_id = {$extraCard['id']} WHERE player_id = $activePlayerId",
         );
 
         // Notify only the active player about their saved card

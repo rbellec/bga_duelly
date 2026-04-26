@@ -1,17 +1,18 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bga\Games\Duelly\States;
 
-use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\StateType;
 use Bga\GameFramework\UserException;
 use Bga\Games\Duelly\Game;
 
 class DeplacerVolant extends GameState
 {
-    function __construct(protected Game $game)
+    public function __construct(protected Game $game)
     {
         parent::__construct($game, id: 30, type: StateType::ACTIVE_PLAYER);
     }
@@ -33,7 +34,7 @@ class DeplacerVolant extends GameState
     #[PossibleAction]
     public function actDeplacerVolant(int $volant_id, int $row, int $col): string
     {
-        $playerId = (int)$this->game->getActivePlayerId();
+        $playerId = (int) $this->game->getActivePlayerId();
         $card = $this->game->bga->globals->get('current_card');
         $cardColor = $this->game->getCardColor($card['type']);
 
@@ -45,7 +46,7 @@ class DeplacerVolant extends GameState
 
         $validDest = false;
         foreach ($moves[$volant_id] as $dest) {
-            if ((int)$dest['row'] === $row && (int)$dest['col'] === $col) {
+            if ((int) $dest['row'] === $row && (int) $dest['col'] === $col) {
                 $validDest = true;
                 break;
             }
@@ -59,10 +60,10 @@ class DeplacerVolant extends GameState
 
         // Move the volant
         $this->game->DbQuery(
-            "UPDATE duelly_board SET `row` = $row, `col` = $col WHERE id = $volant_id"
+            "UPDATE duelly_board SET `row` = $row, `col` = $col WHERE id = $volant_id",
         );
 
-        $this->game->cards->moveCard((int)$card['id'], 'discard');
+        $this->game->cards->moveCard((int) $card['id'], 'discard');
         // $this->game->bga->playerStats->inc('volants_moved', 1, $playerId);
 
         $this->game->bga->notify->all('volantMoved', clienttranslate('${player_name} moves a ${color} volant'), [
@@ -70,8 +71,8 @@ class DeplacerVolant extends GameState
             'player_name' => $this->game->getPlayerNameById($playerId),
             'color' => $cardColor,
             'volant_id' => $volant_id,
-            'fromRow' => (int)$volant['row'],
-            'fromCol' => (int)$volant['col'],
+            'fromRow' => (int) $volant['row'],
+            'fromCol' => (int) $volant['col'],
             'toRow' => $row,
             'toCol' => $col,
             'card' => $card,
@@ -95,7 +96,7 @@ class DeplacerVolant extends GameState
     #[PossibleAction]
     public function actFallbackPlace(int $row, int $col): string
     {
-        $playerId = (int)$this->game->getActivePlayerId();
+        $playerId = (int) $this->game->getActivePlayerId();
         $card = $this->game->bga->globals->get('current_card');
         $cardColor = $this->game->getCardColor($card['type']);
 
@@ -105,10 +106,13 @@ class DeplacerVolant extends GameState
 
         $this->game->DbQuery(sprintf(
             "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
-            $row, $col, Game::PIECE_VOLANT, $cardColor
+            $row,
+            $col,
+            Game::PIECE_VOLANT,
+            $cardColor,
         ));
 
-        $this->game->cards->moveCard((int)$card['id'], 'discard');
+        $this->game->cards->moveCard((int) $card['id'], 'discard');
         // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant (no move possible)'), [
@@ -137,20 +141,20 @@ class DeplacerVolant extends GameState
         return NextPlayer::class;
     }
 
-    function zombie(int $playerId): string
+    public function zombie(int $playerId): string
     {
         $args = $this->getArgs();
         if (!$args['hasMoves']) {
             $free = $this->game->getFreePositions();
             if (!empty($free)) {
                 $pos = $free[array_rand($free)];
-                return $this->actFallbackPlace((int)$pos['row'], (int)$pos['col']);
+                return $this->actFallbackPlace((int) $pos['row'], (int) $pos['col']);
             }
             return NextPlayer::class;
         }
         $volantId = array_rand($args['moves']);
         $dests = $args['moves'][$volantId];
         $dest = $dests[array_rand($dests)];
-        return $this->actDeplacerVolant($volantId, (int)$dest['row'], (int)$dest['col']);
+        return $this->actDeplacerVolant($volantId, (int) $dest['row'], (int) $dest['col']);
     }
 }
