@@ -10,8 +10,6 @@ use Bga\Games\Duelly\States\DrawCard;
 
 class Game extends Table
 {
-    public $bga;
-    public $gamestate;
     // Grid dimensions (7x7 = 49 intersections)
     public const GRID_ROWS = 7;
     public const GRID_COLS = 7;
@@ -80,6 +78,7 @@ class Game extends Table
 
     public function __construct()
     {
+        parent::__construct();
         $this->cards = $this->deckFactory->createDeck('duelly_card');
         $this->cards->autoreshuffle = true;
     }
