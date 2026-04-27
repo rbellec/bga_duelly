@@ -396,3 +396,114 @@ Chronologie réelle :
 - `~/.bga-tools/` — toolbox Composer dédiée (45 paquets, ~50 Mo)
 - `~/.zshrc` — entrée PATH (les nouveaux shells trouveront les outils)
 
+---
+
+## Étape 7 — INCIDENT PRODUCTION : Rector casse le lancement de partie BGA ⚠️
+
+**Date** : 2026-04-26 14:30 CEST
+
+**Contexte** : après application des auto-fixes (commits `6f4dfe2` CS-Fixer + `fbd9ad1` Rector), déploiement sur BGA Studio. **Le lancement d'une partie échoue silencieusement.** L'audit local restait `[OK] No errors` — la régression n'a été visible qu'en production.
+
+### Cause racine
+
+Deux changements de Rector dans `Game.php`, tous deux issus de l'interaction entre le set `deadCode` et les **stubs framework à corps vide**.
+
+#### 1. `parent::__construct()` SUPPRIMÉ
+
+**Diff fautif** (`fbd9ad1`) :
+
+```diff
+ public function __construct()
+ {
+-    parent::__construct();
+     $this->cards = $this->deckFactory->createDeck('duelly_card');
+     $this->cards->autoreshuffle = true;
+ }
+```
+
+**Règle responsable** : `Rector\DeadCode\Rector\ClassMethod\RemoveParentDelegatingConstructorRector`.
+
+**Mécanisme** : Rector lit le stub PHPStan `stubs/bga-framework.stub.php` qui déclare :
+
+```php
+abstract class Table {
+    public function __construct() {}  // ← corps vide
+}
+```
+
+et conclut que `parent::__construct()` est un appel délégant à une méthode vide → suppression "morte". **En production**, le vrai `Bga\GameFramework\Table::__construct()` fait l'init du framework (`$bga`, `$gamestate`, `deckFactory`, etc.). Sans cet appel, **toutes ces propriétés restent non initialisées** et le moindre `$this->bga->...` crashe au runtime.
+
+**Symptôme** : pas d'erreur explicite côté logs — l'init plante avant le rendu, Studio affiche un état vide ou un timeout.
+
+#### 2. `public $bga;` et `public $gamestate;` AJOUTÉS
+
+**Diff fautif** :
+
+```diff
+ class Game extends Table
+ {
++    public $bga;
++    public $gamestate;
+     public const GRID_ROWS = 7;
+```
+
+**Mécanisme** : ces propriétés sont **injectées par le framework** sur la classe parente `Table`. Les déclarer dans la classe enfant **shadow** l'injection : PHP initialise `$bga` à `null` au moment de la construction d'instance, et selon la stratégie d'injection du framework (assignation directe vs reflection sur la classe déclarante), l'injection peut être perdue.
+
+**Pourquoi Rector les a ajoutées** : indirectement déclenché par le code-quality / dead-code set qui "résout" les accès `$this->bga` non typés dans la classe — il introduit une déclaration locale plutôt que de remonter la chaîne d'héritage. Le stub déclare `protected $bga;` sur Table, mais Rector préfère localiser quand le typage parent est `mixed`.
+
+### Remédiation appliquée (commit `7d65868`)
+
+Dans `modules/php/Game.php` :
+- ✅ Restauré `parent::__construct();` en première ligne du constructeur.
+- ✅ Supprimé `public $bga;` et `public $gamestate;`.
+
+Dans `rector.php` :
+- ✅ Ajouté au `withSkip()` :
+  - `RemoveParentDelegatingConstructorRector::class`
+  - `RemoveParentCallWithoutParentRector::class`
+
+```php
+->withSkip([
+    __DIR__ . '/bga_initial_code_template',
+    __DIR__ . '/stubs',
+
+    // BGA framework safety: stubs have empty constructor bodies, so Rector
+    // would otherwise eat parent::__construct() calls and break framework init.
+    RemoveParentDelegatingConstructorRector::class,
+    RemoveParentCallWithoutParentRector::class,
+])
+```
+
+Dans `phpstan-baseline.neon` :
+- ✅ Régénéré (394 erreurs framework figées, comme à l'initial).
+
+Vérifications : `make check` ✅, `make audit` ✅, dry-run ne touche plus à `Game.php` côté Rector.
+
+### 🚨 Ce qu'il faut anticiper sur les autres jeux BGA
+
+**Avant tout `make fix` sur un projet BGA**, vérifier au minimum :
+
+1. **Rector touche-t-il `parent::__construct()` ?** Lancer `make fix-dry`, lire le diff Rector ligne par ligne, **rejeter toute suppression de `parent::method()`** dans les classes qui étendent `Bga\GameFramework\Table` ou `Bga\GameFramework\States\GameState`. Avec les skips ajoutés à `rector.php`, ce risque est neutralisé.
+
+2. **Rector ajoute-t-il des propriétés `public $X;` non typées ?** En particulier `$bga`, `$gamestate`, `$cards`, ou toute autre propriété **injectée par le framework**. **Toute déclaration ajoutée sur ces propriétés est un drapeau rouge.**
+
+3. **Les stubs (`stubs/bga-framework.stub.php`) doivent rester *informatifs* sur la signature, mais Rector les lit comme la vérité opérationnelle.** Toute méthode framework dont le corps est vide dans le stub est candidate à être traitée comme dead-code par Rector. Workaround possible (à explorer) : ajouter dans les stubs un commentaire ou une instruction triviale qui empêche Rector de juger les corps "vides". Plus robuste : **garder les rules `RemoveParentDelegatingConstructorRector` et `RemoveParentCallWithoutParentRector` dans le `withSkip()` de tous les projets BGA**.
+
+4. **L'audit local ne détecte pas ce type de régression.** PHPStan + PHPMD sont muets sur la suppression de `parent::__construct()` (le code reste syntaxiquement et sémantiquement valide). **Il n'y a pas de test runtime** dans la boucle locale → le seul filet est la lecture du diff `make fix-dry`.
+
+5. **Workflow recommandé pour les autres projets BGA** :
+   - Ne **JAMAIS** lancer `make fix` directement sur un projet en prod sans dry-run préalable.
+   - Toujours : `make fix-dry` → relecture humaine du diff → `make fix` → `make check` → deploy → **vérification du lancement de partie sur Studio**.
+   - Tenir à jour la liste de skips dans `rector.php` (la pousser dans le template du skill BGA).
+
+6. **gameinfos.inc.php** : CS-Fixer y ajoute `declare(strict_types=1)` (règle `declare_strict_types`). Sur Duelly ça n'a pas posé problème (le fichier ne fait que déclarer `$gameinfos = [...]`), mais c'est à surveiller : **un fichier de config inclus par BGA pourrait casser** si quelque chose dans le loader BGA ne tolère pas `strict_types`. À noter pour les autres jeux.
+
+### Mises à jour propagées au skill BGA
+
+À faire (next session) dans `/Users/raph/Work/claude-code-bga/skills/board-game-arena/references/php-code-quality.md` :
+- 🔄 Ajouter les deux skips à la section template `rector.php`.
+- 🔄 Ajouter une section **⚠️ Known incidents** documentant le piège `parent::__construct()` + propriétés framework shadowées.
+- 🔄 Ajouter dans le workflow recommandé une étape **« vérification runtime sur Studio »** explicite, à exécuter après chaque `make fix` ou `make audit` qui touche au code.
+
+**Leçon générale** : un audit qualité statique est **excellent à signaler les opportunités d'amélioration**, mais **dangereux en auto-apply** sur un framework dont les stubs sont incomplets. Le piège n'est pas l'outil, c'est l'asymétrie entre la connaissance de Rector (stubs locaux) et la réalité d'exécution (framework distant). Sur du code BGA, la règle d'or : **tout `make fix` qui touche `Game.php` ou les classes de State doit faire l'objet d'une revue manuelle ligne par ligne avant commit**.
+
