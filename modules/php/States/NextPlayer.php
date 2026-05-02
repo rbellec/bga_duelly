@@ -28,6 +28,10 @@ class NextPlayer extends GameState
             }
         }
 
+        // Clear the current-card display so the next draw appears at the start
+        // of the new player's turn rather than lingering from the previous one.
+        $this->game->bga->notify->all('currentCardCleared', '', []);
+
         $this->game->giveExtraTime($activePlayerId);
         $this->game->activeNextPlayer();
         return DrawCard::class;

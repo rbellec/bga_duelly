@@ -129,7 +129,6 @@
 
 #duelly-deck,
 #duelly-current-card,
-#duelly-discard,
 .duelly-river-card {
     width: 100px;
     height: 140px;
@@ -156,8 +155,7 @@
     font-size: 24px;
 }
 
-#duelly-current-card,
-#duelly-discard {
+#duelly-current-card {
     background: #e0d5c5;
     border: 2px solid #b0a090;
     color: #3d2e1f;

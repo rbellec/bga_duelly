@@ -262,7 +262,6 @@ export class Game {
                 </div>
                 ${gamedatas.riverMode ? '<div id="duelly-river"></div>' : ''}
                 <div id="duelly-current-card"></div>
-                <div id="duelly-discard"></div>
             </div>
         `);
 
@@ -292,11 +291,6 @@ export class Game {
         // Show current card
         if (gamedatas.currentCard) {
             this.showCurrentCard(gamedatas.currentCard);
-        }
-
-        // Show discard top
-        if (gamedatas.topDiscard) {
-            this.showDiscard(gamedatas.topDiscard);
         }
 
         // River variant: render face-up cards
@@ -360,11 +354,11 @@ export class Game {
         area.textContent = this.getCardLabel(card.type);
     }
 
-    showDiscard(card) {
-        const area = document.getElementById('duelly-discard');
+    clearCurrentCard() {
+        const area = document.getElementById('duelly-current-card');
         if (!area) return;
-        area.className = `duelly-card duelly-card-${card.type}`;
-        area.textContent = this.getCardLabel(card.type);
+        area.className = '';
+        area.textContent = '';
     }
 
     renderRiver(river) {
@@ -572,6 +566,10 @@ export class Game {
         if (args.river) this.renderRiver(args.river);
     }
 
+    async notif_currentCardCleared(args) {
+        this.clearCurrentCard();
+    }
+
     async notif_riverRefilled(args) {
         this.renderRiver(args.river);
         const deckCount = document.getElementById('duelly-deck-count');
@@ -593,7 +591,6 @@ export class Game {
             piece_color: args.color,
         };
         this.placePieceOnBoard(piece);
-        this.showDiscard(args.card);
     }
 
     async notif_volantMoved(args) {
@@ -614,7 +611,6 @@ export class Game {
             piece_color: args.color,
         };
         this.placePieceOnBoard(piece);
-        this.showDiscard(args.card);
     }
 
     async notif_volantStolen(args) {
@@ -623,7 +619,6 @@ export class Game {
         const cell = document.getElementById(`duelly-cell-${row}-${col}`);
         const pieceEl = cell?.querySelector('.duelly-piece');
         if (pieceEl) pieceEl.remove();
-        this.showDiscard(args.card);
     }
 
     async notif_blockerMoved(args) {

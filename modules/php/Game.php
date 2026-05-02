@@ -225,9 +225,6 @@ class Game extends Table
         // Cards in deck count
         $result['deckCount'] = $this->cards->countCardInLocation('deck');
 
-        // Discard top card
-        $result['topDiscard'] = $this->cards->getCardOnTop('discard');
-
         // Player's saved card (private — only for current player)
         $playerInfo = $this->getObjectFromDB(
             "SELECT saved_card_id FROM player WHERE player_id = $currentPlayerId",
