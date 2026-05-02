@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Bga\Games\Duelly;
 
-use Bga\GameFramework\Table;
 use Bga\GameFramework\Components\Deck;
+use Bga\GameFramework\Table;
 use Bga\Games\Duelly\States\DrawCard;
 
 class Game extends Table
@@ -139,6 +139,7 @@ class Game extends Table
 
         // Init globals
         $this->bga->globals->set('last_blocker_id', 0);
+        $this->bga->globals->set('blocker_move_count', 0);
         $this->bga->globals->set('current_card', null);
         $this->bga->globals->set('needs_blocker_action', false);
 
@@ -555,15 +556,59 @@ class Game extends Table
         );
     }
 
-    public function moveBlocker(int $blockerId, int $toRow, int $toCol): void
+    /**
+     * Inserts a volant on the board and returns its new auto-increment id.
+     * Centralised so notifications carry the real DB id (used by the client to wire click handlers).
+     */
+    public function placeVolant(int $row, int $col, string $color): int
     {
-        $lastBlockerId = (int) $this->bga->globals->get('last_blocker_id');
+        $this->DbQuery(sprintf(
+            "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
+            $row,
+            $col,
+            self::PIECE_VOLANT,
+            $color,
+        ));
+        return (int) $this->DbGetLastId();
+    }
 
-        // Turn previously dark blocker back to light [H4]
-        if ($lastBlockerId > 0) {
-            $this->DbQuery(
-                "UPDATE duelly_board SET piece_color = '" . self::BLOCKER_LIGHT . "' WHERE id = $lastBlockerId",
+    /**
+     * Moves a blocker and updates the dark/light cycle.
+     *
+     * Opening phase (moves 1–2): darkened blockers accumulate, no reversion.
+     * Move 3 (transition): all currently dark blockers revert to light, then the new one darkens.
+     * Steady state (moves >= 4): only the previously dark blocker reverts; the new one darkens.
+     *
+     * @return int[] IDs of blockers that were reverted to light (so the client can update visuals).
+     */
+    public function moveBlocker(int $blockerId, int $toRow, int $toCol): array
+    {
+        $moveCount = (int) $this->bga->globals->get('blocker_move_count') + 1;
+        $revertedIds = [];
+
+        if ($moveCount < 3) {
+            // Opening phase: dark blockers accumulate
+        } elseif ($moveCount === 3) {
+            // Transition: all currently dark blockers revert to light
+            $rows = $this->getObjectListFromDB(
+                "SELECT id FROM duelly_board WHERE piece_type = '" . self::PIECE_BLOCKER . "' AND piece_color = '" . self::BLOCKER_DARK . "'",
             );
+            $revertedIds = array_map(fn($r) => (int) $r['id'], $rows);
+            if ($revertedIds !== []) {
+                $idList = implode(',', $revertedIds);
+                $this->DbQuery(
+                    "UPDATE duelly_board SET piece_color = '" . self::BLOCKER_LIGHT . "' WHERE id IN ($idList)",
+                );
+            }
+        } else {
+            // Steady state: revert the last dark blocker
+            $lastBlockerId = (int) $this->bga->globals->get('last_blocker_id');
+            if ($lastBlockerId > 0) {
+                $this->DbQuery(
+                    "UPDATE duelly_board SET piece_color = '" . self::BLOCKER_LIGHT . "' WHERE id = $lastBlockerId",
+                );
+                $revertedIds = [$lastBlockerId];
+            }
         }
 
         // Move the selected blocker and turn it dark
@@ -572,6 +617,9 @@ class Game extends Table
         );
 
         $this->bga->globals->set('last_blocker_id', $blockerId);
+        $this->bga->globals->set('blocker_move_count', $moveCount);
+
+        return $revertedIds;
     }
 
     public function upgradeTableDb($from_version) {}

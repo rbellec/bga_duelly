@@ -58,13 +58,7 @@ class PlaceVolant extends GameState
         }
 
         // Place the volant
-        $this->game->DbQuery(sprintf(
-            "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
-            $row,
-            $col,
-            Game::PIECE_VOLANT,
-            $volantColor,
-        ));
+        $volantId = $this->game->placeVolant($row, $col, $volantColor);
 
         // Move card to discard
         $this->game->cards->moveCard((int) $card['id'], 'discard');
@@ -76,6 +70,7 @@ class PlaceVolant extends GameState
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant'), [
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
+            'volant_id' => $volantId,
             'color' => $volantColor,
             'row' => $row,
             'col' => $col,

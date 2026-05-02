@@ -46,6 +46,7 @@ namespace Bga\GameFramework {
         protected function getObjectListFromDB(string $sql): array { return []; }
         protected function getUniqueValueFromDB(string $sql): mixed { return null; }
         protected function DbQuery(string $sql): void {}
+        protected function DbGetLastId(): int { return 0; }
 
         protected function notifyAllPlayers(string $type, string $message, array $args = []): void {}
         protected function notifyPlayer(int $playerId, string $type, string $message, array $args = []): void {}

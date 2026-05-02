@@ -129,19 +129,19 @@ parameters:
 		-
 			message: '#^Cannot call method get\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 4
+			count: 5
 			path: modules/php/Game.php
 
 		-
 			message: '#^Cannot call method set\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 4
+			count: 6
 			path: modules/php/Game.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 18
+			count: 20
 			path: modules/php/Game.php
 
 		-
@@ -555,7 +555,7 @@ parameters:
 		-
 			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
 			identifier: method.protected
-			count: 2
+			count: 1
 			path: modules/php/States/DeplacerVolant.php
 
 		-
@@ -673,6 +673,12 @@ parameters:
 			path: modules/php/States/DeplacerVolant.php
 
 		-
+			message: '#^Parameter \#3 \$color of method Bga\\Games\\Duelly\\Game\:\:placeVolant\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/DeplacerVolant.php
+
+		-
 			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
 			identifier: property.protected
 			count: 2
@@ -747,7 +753,7 @@ parameters:
 		-
 			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
 			identifier: property.protected
-			count: 5
+			count: 4
 			path: modules/php/States/MoveBlocker.php
 
 		-
@@ -795,7 +801,7 @@ parameters:
 		-
 			message: '#^Cannot call method get\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 1
 			path: modules/php/States/MoveBlocker.php
 
 		-
@@ -807,7 +813,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 7
+			count: 6
 			path: modules/php/States/MoveBlocker.php
 
 		-
@@ -943,12 +949,6 @@ parameters:
 			path: modules/php/States/PlaceColler.php
 
 		-
-			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
-			identifier: method.protected
-			count: 1
-			path: modules/php/States/PlaceColler.php
-
-		-
 			message: '#^Call to protected method getActivePlayerId\(\) of class Bga\\GameFramework\\Table\.$#'
 			identifier: method.protected
 			count: 1
@@ -1039,6 +1039,12 @@ parameters:
 			path: modules/php/States/PlaceColler.php
 
 		-
+			message: '#^Parameter \#3 \$color of method Bga\\Games\\Duelly\\Game\:\:placeVolant\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/PlaceColler.php
+
+		-
 			message: '#^Access to protected property Bga\\Games\\Duelly\\Game\:\:\$bga\.$#'
 			identifier: property.protected
 			count: 6
@@ -1053,12 +1059,6 @@ parameters:
 		-
 			message: '#^Call to method moveCard\(\) on an unknown class Bga\\GameFramework\\Components\\Deck\.$#'
 			identifier: class.notFound
-			count: 1
-			path: modules/php/States/PlaceVolant.php
-
-		-
-			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
-			identifier: method.protected
 			count: 1
 			path: modules/php/States/PlaceVolant.php
 
@@ -1179,7 +1179,7 @@ parameters:
 		-
 			message: '#^Call to protected method DbQuery\(\) of class Bga\\GameFramework\\Table\.$#'
 			identifier: method.protected
-			count: 2
+			count: 1
 			path: modules/php/States/VolerVolant.php
 
 		-
@@ -1268,6 +1268,12 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$input of function array_rand expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/States/VolerVolant.php
+
+		-
+			message: '#^Parameter \#3 \$color of method Bga\\Games\\Duelly\\Game\:\:placeVolant\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/php/States/VolerVolant.php
