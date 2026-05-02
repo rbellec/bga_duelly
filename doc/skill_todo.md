@@ -7,6 +7,7 @@ Liste des améliorations identifiées pour le skill `board-game-arena` au fil du
 - [x] **Ne pas lire les fichiers privés** : ajouté dans les prérequis de SKILL.md.
 - [x] **Ajouter une étape "Conversion des règles en .md"** : ajouté dans SKILL.md section 1.4.
 - [x] **Ajouter une phase "Analyse des règles et clarification auteurs"** : créé `references/rules-clarification.md` et section 1.4 dans SKILL.md.
+- [x] **Optional PHP code quality loop** : créé `references/php-code-quality.md`, sous-section 1.3b dans SKILL.md, mention dans README. Setup complet (toolbox `~/.bga-tools/`, 5 configs, Makefile targets, baseline PHPStan, hook pre-commit opt-in). Sera l'objet du second article. Journal d'implémentation : `doc/CODE_QUALITY.md`.
 
 ## Phase 2 - Implementation
 

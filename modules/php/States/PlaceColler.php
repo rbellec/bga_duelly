@@ -1,17 +1,18 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bga\Games\Duelly\States;
 
-use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\StateType;
 use Bga\GameFramework\UserException;
 use Bga\Games\Duelly\Game;
 
 class PlaceColler extends GameState
 {
-    function __construct(protected Game $game)
+    public function __construct(protected Game $game)
     {
         parent::__construct($game, id: 25, type: StateType::ACTIVE_PLAYER);
     }
@@ -23,7 +24,7 @@ class PlaceColler extends GameState
         $collerPositions = $this->game->getCollerPositions($cardColor);
 
         // Fallback: if no valid coller position, use all free positions
-        if (empty($collerPositions)) {
+        if ($collerPositions === []) {
             $collerPositions = $this->game->getFreePositions();
         }
 
@@ -37,7 +38,7 @@ class PlaceColler extends GameState
     #[PossibleAction]
     public function actPlaceColler(int $row, int $col): string
     {
-        $playerId = (int)$this->game->getActivePlayerId();
+        $playerId = (int) $this->game->getActivePlayerId();
         $card = $this->game->bga->globals->get('current_card');
         $cardColor = $this->game->getCardColor($card['type']);
 
@@ -45,7 +46,7 @@ class PlaceColler extends GameState
         $args = $this->getArgs();
         $valid = false;
         foreach ($args['validPositions'] as $pos) {
-            if ((int)$pos['row'] === $row && (int)$pos['col'] === $col) {
+            if ((int) $pos['row'] === $row && (int) $pos['col'] === $col) {
                 $valid = true;
                 break;
             }
@@ -55,17 +56,15 @@ class PlaceColler extends GameState
         }
 
         // Place the volant
-        $this->game->DbQuery(sprintf(
-            "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
-            $row, $col, Game::PIECE_VOLANT, $cardColor
-        ));
+        $volantId = $this->game->placeVolant($row, $col, $cardColor);
 
-        $this->game->cards->moveCard((int)$card['id'], 'discard');
+        $this->game->cards->moveCard((int) $card['id'], 'discard');
         // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} sticks a ${color} volant'), [
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
+            'volant_id' => $volantId,
             'color' => $cardColor,
             'row' => $row,
             'col' => $col,
@@ -84,7 +83,7 @@ class PlaceColler extends GameState
         $playerColor = $this->game->getPlayerGameColor($playerId);
         $needsBlocker = ($cardColor !== $playerColor);
 
-        if ($needsBlocker && !empty($this->game->getAvailableBlockers())) {
+        if ($needsBlocker && $this->game->getAvailableBlockers() !== []) {
             $this->game->bga->globals->set('needs_blocker_action', true);
             return MoveBlocker::class;
         }
@@ -92,7 +91,7 @@ class PlaceColler extends GameState
         return NextPlayer::class;
     }
 
-    function zombie(int $playerId): string
+    public function zombie(int $playerId): string
     {
         $args = $this->getArgs();
         $positions = $args['validPositions'];
@@ -100,6 +99,6 @@ class PlaceColler extends GameState
             return NextPlayer::class;
         }
         $pos = $positions[array_rand($positions)];
-        return $this->actPlaceColler((int)$pos['row'], (int)$pos['col']);
+        return $this->actPlaceColler((int) $pos['row'], (int) $pos['col']);
     }
 }

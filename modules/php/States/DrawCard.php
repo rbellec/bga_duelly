@@ -1,15 +1,16 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bga\Games\Duelly\States;
 
-use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\StateType;
 use Bga\Games\Duelly\Game;
 
 class DrawCard extends GameState
 {
-    function __construct(protected Game $game)
+    public function __construct(protected Game $game)
     {
         parent::__construct($game, id: 10, type: StateType::GAME);
     }
@@ -33,7 +34,7 @@ class DrawCard extends GameState
 
         // Check if player has a saved card (from Piocher)
         $savedCardId = $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = {$activePlayerId}"
+            "SELECT saved_card_id FROM player WHERE player_id = {$activePlayerId}",
         )['saved_card_id'];
 
         // Store the drawn card
@@ -62,7 +63,7 @@ class DrawCard extends GameState
     public static function resolveCard(array $card): string
     {
         $cardType = $card['type'];
-        $action = explode('_', $cardType)[0];
+        $action = explode('_', (string) $cardType)[0];
 
         return match ($action) {
             'volant' => PlaceVolant::class,

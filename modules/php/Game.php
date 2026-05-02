@@ -1,11 +1,14 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bga\Games\Duelly;
 
+use Bga\GameFramework\Components\Deck;
+use Bga\GameFramework\Table;
 use Bga\Games\Duelly\States\DrawCard;
 
-class Game extends \Bga\GameFramework\Table
+class Game extends Table
 {
     // Grid dimensions (7x7 = 49 intersections)
     public const GRID_ROWS = 7;
@@ -71,7 +74,7 @@ class Game extends \Bga\GameFramework\Table
         '2b7de9' => self::COLOR_BLUE,
     ];
 
-    public \Bga\GameFramework\Components\Deck $cards;
+    public Deck $cards;
 
     public function __construct()
     {
@@ -92,15 +95,15 @@ class Game extends \Bga\GameFramework\Table
             $query_values[] = vsprintf("(%s, '%s', '%s')", [
                 $player_id,
                 $color,
-                addslashes($player["player_name"]),
+                addslashes((string) $player['player_name']),
             ]);
         }
 
         $this->DbQuery(
             sprintf(
-                "INSERT INTO `player` (`player_id`, `player_color`, `player_name`) VALUES %s",
-                implode(",", $query_values)
-            )
+                'INSERT INTO `player` (`player_id`, `player_color`, `player_name`) VALUES %s',
+                implode(',', $query_values),
+            ),
         );
 
         $this->reloadPlayersBasicInfos();
@@ -117,7 +120,10 @@ class Game extends \Bga\GameFramework\Table
         foreach (self::INITIAL_BLOCKERS as $pos) {
             $this->DbQuery(sprintf(
                 "INSERT INTO `duelly_board` (`row`, `col`, `piece_type`, `piece_color`) VALUES (%d, %d, '%s', '%s')",
-                $pos[0], $pos[1], self::PIECE_BLOCKER, self::BLOCKER_LIGHT
+                $pos[0],
+                $pos[1],
+                self::PIECE_BLOCKER,
+                self::BLOCKER_LIGHT,
             ));
         }
 
@@ -133,6 +139,7 @@ class Game extends \Bga\GameFramework\Table
 
         // Init globals
         $this->bga->globals->set('last_blocker_id', 0);
+        $this->bga->globals->set('blocker_move_count', 0);
         $this->bga->globals->set('current_card', null);
         $this->bga->globals->set('needs_blocker_action', false);
 
@@ -141,12 +148,12 @@ class Game extends \Bga\GameFramework\Table
         $firstCardColor = $this->getCardColor($firstCard['type']);
 
         // Determine starting player based on first card color
-        $players_info = $this->getCollectionFromDb("SELECT player_id AS id, player_color FROM player");
+        $players_info = $this->getCollectionFromDb('SELECT player_id AS id, player_color FROM player');
         $startingPlayerId = null;
         foreach ($players_info as $p) {
-            $gameColor = self::PLAYER_COLOR_MAP[(string)$p['player_color']] ?? null;
+            $gameColor = self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null;
             if ($gameColor === $firstCardColor) {
-                $startingPlayerId = (int)$p['id'];
+                $startingPlayerId = (int) $p['id'];
                 break;
             }
         }
@@ -154,9 +161,9 @@ class Game extends \Bga\GameFramework\Table
         // If black card, red starts by default
         if ($startingPlayerId === null) {
             foreach ($players_info as $p) {
-                $gameColor = self::PLAYER_COLOR_MAP[(string)$p['player_color']] ?? null;
+                $gameColor = self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null;
                 if ($gameColor === self::COLOR_RED) {
-                    $startingPlayerId = (int)$p['id'];
+                    $startingPlayerId = (int) $p['id'];
                     break;
                 }
             }
@@ -174,7 +181,7 @@ class Game extends \Bga\GameFramework\Table
 
     public function isRiverMode(): bool
     {
-        return (int)$this->bga->tableOptions->get(self::OPT_CARD_SOURCE) === self::OPT_CARD_SOURCE_RIVER;
+        return (int) $this->bga->tableOptions->get(self::OPT_CARD_SOURCE) === self::OPT_CARD_SOURCE_RIVER;
     }
 
     public function getRiverCards(): array
@@ -197,12 +204,12 @@ class Game extends \Bga\GameFramework\Table
         $result = [];
 
         $result['players'] = $this->getCollectionFromDb(
-            "SELECT player_id AS id, player_score AS score, player_color, saved_card_id FROM player"
+            'SELECT player_id AS id, player_score AS score, player_color, saved_card_id FROM player',
         );
 
         // Board state: all pieces (volants + blockers)
         $result['board'] = $this->getObjectListFromDB(
-            "SELECT id, `row`, `col`, piece_type, piece_color FROM duelly_board"
+            'SELECT id, `row`, `col`, piece_type, piece_color FROM duelly_board',
         );
 
         // Current card being played (if any)
@@ -216,10 +223,10 @@ class Game extends \Bga\GameFramework\Table
 
         // Player's saved card (private — only for current player)
         $playerInfo = $this->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $currentPlayerId"
+            "SELECT saved_card_id FROM player WHERE player_id = $currentPlayerId",
         );
         if ($playerInfo && $playerInfo['saved_card_id']) {
-            $result['savedCard'] = $this->cards->getCard((int)$playerInfo['saved_card_id']);
+            $result['savedCard'] = $this->cards->getCard((int) $playerInfo['saved_card_id']);
         } else {
             $result['savedCard'] = null;
         }
@@ -239,8 +246,8 @@ class Game extends \Bga\GameFramework\Table
     {
         // Progression based on grid fill (match nul when full)
         $totalPositions = self::GRID_ROWS * self::GRID_COLS;
-        $occupied = (int)$this->getUniqueValueFromDB("SELECT COUNT(*) FROM duelly_board");
-        return (int)round(100 * $occupied / $totalPositions);
+        $occupied = (int) $this->getUniqueValueFromDB('SELECT COUNT(*) FROM duelly_board');
+        return (int) round(100 * $occupied / $totalPositions);
     }
 
     // ───────────────────────────────────────────────
@@ -249,8 +256,12 @@ class Game extends \Bga\GameFramework\Table
 
     public function getCardColor(string $cardType): ?string
     {
-        if (str_contains($cardType, '_red')) return self::COLOR_RED;
-        if (str_contains($cardType, '_blue')) return self::COLOR_BLUE;
+        if (str_contains($cardType, '_red')) {
+            return self::COLOR_RED;
+        }
+        if (str_contains($cardType, '_blue')) {
+            return self::COLOR_BLUE;
+        }
         return null; // black
     }
 
@@ -263,7 +274,7 @@ class Game extends \Bga\GameFramework\Table
     public function getPlayerGameColor(int $playerId): string
     {
         $hex = $this->getObjectFromDB(
-            "SELECT player_color FROM player WHERE player_id = $playerId"
+            "SELECT player_color FROM player WHERE player_id = $playerId",
         )['player_color'];
         return self::PLAYER_COLOR_MAP[$hex];
     }
@@ -275,15 +286,15 @@ class Game extends \Bga\GameFramework\Table
 
     public function getOpponentId(int $playerId): int
     {
-        return (int)$this->getObjectFromDB(
-            "SELECT player_id FROM player WHERE player_id != $playerId"
+        return (int) $this->getObjectFromDB(
+            "SELECT player_id FROM player WHERE player_id != $playerId",
         )['player_id'];
     }
 
     public function isPositionFree(int $row, int $col): bool
     {
-        $count = (int)$this->getUniqueValueFromDB(
-            "SELECT COUNT(*) FROM duelly_board WHERE `row` = $row AND `col` = $col"
+        $count = (int) $this->getUniqueValueFromDB(
+            "SELECT COUNT(*) FROM duelly_board WHERE `row` = $row AND `col` = $col",
         );
         return $count === 0;
     }
@@ -291,14 +302,14 @@ class Game extends \Bga\GameFramework\Table
     public function getPieceAt(int $row, int $col): ?array
     {
         return $this->getObjectFromDB(
-            "SELECT id, `row`, `col`, piece_type, piece_color FROM duelly_board WHERE `row` = $row AND `col` = $col"
+            "SELECT id, `row`, `col`, piece_type, piece_color FROM duelly_board WHERE `row` = $row AND `col` = $col",
         );
     }
 
     public function getFreePositions(): array
     {
         $occupied = $this->getObjectListFromDB(
-            "SELECT `row`, `col` FROM duelly_board"
+            'SELECT `row`, `col` FROM duelly_board',
         );
         $occupiedSet = [];
         foreach ($occupied as $o) {
@@ -321,7 +332,7 @@ class Game extends \Bga\GameFramework\Table
      */
     public function isGridFull(): bool
     {
-        $count = (int)$this->getUniqueValueFromDB("SELECT COUNT(*) FROM duelly_board");
+        $count = (int) $this->getUniqueValueFromDB('SELECT COUNT(*) FROM duelly_board');
         return $count >= self::GRID_ROWS * self::GRID_COLS;
     }
 
@@ -331,17 +342,17 @@ class Game extends \Bga\GameFramework\Table
         $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
         $targets = $this->getObjectListFromDB(
-            "SELECT `row`, `col` FROM duelly_board WHERE " .
+            'SELECT `row`, `col` FROM duelly_board WHERE ' .
             "(piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$targetColor') " .
-            "OR piece_type = '" . self::PIECE_BLOCKER . "'"
+            "OR piece_type = '" . self::PIECE_BLOCKER . "'",
         );
 
         $positions = [];
         $seen = [];
         foreach ($targets as $t) {
             foreach ($directions as $d) {
-                $r = (int)$t['row'] + $d[0];
-                $c = (int)$t['col'] + $d[1];
+                $r = (int) $t['row'] + $d[0];
+                $c = (int) $t['col'] + $d[1];
                 $key = "$r,$c";
                 if ($r >= 0 && $r < self::GRID_ROWS && $c >= 0 && $c < self::GRID_COLS
                     && !isset($seen[$key]) && $this->isPositionFree($r, $c)) {
@@ -356,7 +367,7 @@ class Game extends \Bga\GameFramework\Table
     public function getDeplacerMoves(string $color): array
     {
         $volants = $this->getObjectListFromDB(
-            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'"
+            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'",
         );
 
         // [H13] Movement directions depend on game option
@@ -365,15 +376,15 @@ class Game extends \Bga\GameFramework\Table
         foreach ($volants as $v) {
             $dests = [];
             foreach ($directions as $d) {
-                $r = (int)$v['row'] + $d[0];
-                $c = (int)$v['col'] + $d[1];
+                $r = (int) $v['row'] + $d[0];
+                $c = (int) $v['col'] + $d[1];
                 if ($r >= 0 && $r < self::GRID_ROWS && $c >= 0 && $c < self::GRID_COLS
                     && $this->isPositionFree($r, $c)) {
                     $dests[] = ['row' => $r, 'col' => $c];
                 }
             }
-            if (!empty($dests)) {
-                $moves[(int)$v['id']] = $dests;
+            if ($dests !== []) {
+                $moves[(int) $v['id']] = $dests;
             }
         }
         return $moves;
@@ -384,10 +395,10 @@ class Game extends \Bga\GameFramework\Table
      */
     public function getMovementDirections(): array
     {
-        $opt = (int)$this->bga->tableOptions->get(self::OPT_MOVEMENT);
+        $opt = (int) $this->bga->tableOptions->get(self::OPT_MOVEMENT);
         $dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
         if ($opt === self::OPT_MOVEMENT_EXTENDED) {
-            $dirs = array_merge($dirs, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+            return array_merge($dirs, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
         }
         return $dirs;
     }
@@ -395,14 +406,14 @@ class Game extends \Bga\GameFramework\Table
     public function getVolerTargets(string $color): array
     {
         return $this->getObjectListFromDB(
-            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'"
+            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'",
         );
     }
 
     public function getAvailableBlockers(): array
     {
         return $this->getObjectListFromDB(
-            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_BLOCKER . "' AND piece_color = '" . self::BLOCKER_LIGHT . "'"
+            "SELECT id, `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_BLOCKER . "' AND piece_color = '" . self::BLOCKER_LIGHT . "'",
         );
     }
 
@@ -422,14 +433,16 @@ class Game extends \Bga\GameFramework\Table
     public function hasWinningAlignment(string $color): bool
     {
         $volants = $this->getObjectListFromDB(
-            "SELECT `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'"
+            "SELECT `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'",
         );
 
-        if (count($volants) < 5) return false;
+        if (count($volants) < 5) {
+            return false;
+        }
 
         $set = [];
         foreach ($volants as $v) {
-            $set[(int)$v['row'] . ',' . (int)$v['col']] = true;
+            $set[(int) $v['row'] . ',' . (int) $v['col']] = true;
         }
 
         // Horizontal lines of 5
@@ -437,9 +450,14 @@ class Game extends \Bga\GameFramework\Table
             for ($c = 0; $c <= self::GRID_COLS - 5; $c++) {
                 $found = true;
                 for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set["$r," . ($c + $i)])) { $found = false; break; }
+                    if (!isset($set["$r," . ($c + $i)])) {
+                        $found = false;
+                        break;
+                    }
                 }
-                if ($found) return true;
+                if ($found) {
+                    return true;
+                }
             }
         }
 
@@ -448,9 +466,14 @@ class Game extends \Bga\GameFramework\Table
             for ($r = 0; $r <= self::GRID_ROWS - 5; $r++) {
                 $found = true;
                 for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set[($r + $i) . ",$c"])) { $found = false; break; }
+                    if (!isset($set[($r + $i) . ",$c"])) {
+                        $found = false;
+                        break;
+                    }
                 }
-                if ($found) return true;
+                if ($found) {
+                    return true;
+                }
             }
         }
 
@@ -459,9 +482,14 @@ class Game extends \Bga\GameFramework\Table
             for ($c = 0; $c <= self::GRID_COLS - 5; $c++) {
                 $found = true;
                 for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set[($r + $i) . ',' . ($c + $i)])) { $found = false; break; }
+                    if (!isset($set[($r + $i) . ',' . ($c + $i)])) {
+                        $found = false;
+                        break;
+                    }
                 }
-                if ($found) return true;
+                if ($found) {
+                    return true;
+                }
             }
         }
 
@@ -470,9 +498,14 @@ class Game extends \Bga\GameFramework\Table
             for ($c = 4; $c < self::GRID_COLS; $c++) {
                 $found = true;
                 for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set[($r + $i) . ',' . ($c - $i)])) { $found = false; break; }
+                    if (!isset($set[($r + $i) . ',' . ($c - $i)])) {
+                        $found = false;
+                        break;
+                    }
                 }
-                if ($found) return true;
+                if ($found) {
+                    return true;
+                }
             }
         }
 
@@ -482,10 +515,15 @@ class Game extends \Bga\GameFramework\Table
                 $found = true;
                 for ($dr = 0; $dr < 2; $dr++) {
                     for ($dc = 0; $dc < 3; $dc++) {
-                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) { $found = false; break 2; }
+                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) {
+                            $found = false;
+                            break 2;
+                        }
                     }
                 }
-                if ($found) return true;
+                if ($found) {
+                    return true;
+                }
             }
         }
 
@@ -495,10 +533,15 @@ class Game extends \Bga\GameFramework\Table
                 $found = true;
                 for ($dr = 0; $dr < 3; $dr++) {
                     for ($dc = 0; $dc < 2; $dc++) {
-                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) { $found = false; break 2; }
+                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) {
+                            $found = false;
+                            break 2;
+                        }
                     }
                 }
-                if ($found) return true;
+                if ($found) {
+                    return true;
+                }
             }
         }
 
@@ -508,28 +551,75 @@ class Game extends \Bga\GameFramework\Table
     public function getPlayerIdByGameColor(string $gameColor): int
     {
         $hexColor = array_search($gameColor, self::PLAYER_COLOR_MAP);
-        return (int)$this->getUniqueValueFromDB(
-            "SELECT player_id FROM player WHERE player_color = '$hexColor'"
+        return (int) $this->getUniqueValueFromDB(
+            "SELECT player_id FROM player WHERE player_color = '$hexColor'",
         );
     }
 
-    public function moveBlocker(int $blockerId, int $toRow, int $toCol): void
+    /**
+     * Inserts a volant on the board and returns its new auto-increment id.
+     * Centralised so notifications carry the real DB id (used by the client to wire click handlers).
+     */
+    public function placeVolant(int $row, int $col, string $color): int
     {
-        $lastBlockerId = (int)$this->bga->globals->get('last_blocker_id');
+        $this->DbQuery(sprintf(
+            "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
+            $row,
+            $col,
+            self::PIECE_VOLANT,
+            $color,
+        ));
+        return (int) $this->DbGetLastId();
+    }
 
-        // Turn previously dark blocker back to light [H4]
-        if ($lastBlockerId > 0) {
-            $this->DbQuery(
-                "UPDATE duelly_board SET piece_color = '" . self::BLOCKER_LIGHT . "' WHERE id = $lastBlockerId"
+    /**
+     * Moves a blocker and updates the dark/light cycle.
+     *
+     * Opening phase (moves 1–2): darkened blockers accumulate, no reversion.
+     * Move 3 (transition): all currently dark blockers revert to light, then the new one darkens.
+     * Steady state (moves >= 4): only the previously dark blocker reverts; the new one darkens.
+     *
+     * @return int[] IDs of blockers that were reverted to light (so the client can update visuals).
+     */
+    public function moveBlocker(int $blockerId, int $toRow, int $toCol): array
+    {
+        $moveCount = (int) $this->bga->globals->get('blocker_move_count') + 1;
+        $revertedIds = [];
+
+        if ($moveCount < 3) {
+            // Opening phase: dark blockers accumulate
+        } elseif ($moveCount === 3) {
+            // Transition: all currently dark blockers revert to light
+            $rows = $this->getObjectListFromDB(
+                "SELECT id FROM duelly_board WHERE piece_type = '" . self::PIECE_BLOCKER . "' AND piece_color = '" . self::BLOCKER_DARK . "'",
             );
+            $revertedIds = array_map(fn($r) => (int) $r['id'], $rows);
+            if ($revertedIds !== []) {
+                $idList = implode(',', $revertedIds);
+                $this->DbQuery(
+                    "UPDATE duelly_board SET piece_color = '" . self::BLOCKER_LIGHT . "' WHERE id IN ($idList)",
+                );
+            }
+        } else {
+            // Steady state: revert the last dark blocker
+            $lastBlockerId = (int) $this->bga->globals->get('last_blocker_id');
+            if ($lastBlockerId > 0) {
+                $this->DbQuery(
+                    "UPDATE duelly_board SET piece_color = '" . self::BLOCKER_LIGHT . "' WHERE id = $lastBlockerId",
+                );
+                $revertedIds = [$lastBlockerId];
+            }
         }
 
         // Move the selected blocker and turn it dark
         $this->DbQuery(
-            "UPDATE duelly_board SET `row` = $toRow, `col` = $toCol, piece_color = '" . self::BLOCKER_DARK . "' WHERE id = $blockerId"
+            "UPDATE duelly_board SET `row` = $toRow, `col` = $toCol, piece_color = '" . self::BLOCKER_DARK . "' WHERE id = $blockerId",
         );
 
         $this->bga->globals->set('last_blocker_id', $blockerId);
+        $this->bga->globals->set('blocker_move_count', $moveCount);
+
+        return $revertedIds;
     }
 
     public function upgradeTableDb($from_version) {}

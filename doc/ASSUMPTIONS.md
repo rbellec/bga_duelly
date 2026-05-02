@@ -13,7 +13,10 @@ Chaque hypothèse est marquée d'un identifiant [Hx]. Statut : CONFIRMED / UPDAT
 
 **[H3] Bloqueurs sur croisements libres uniquement** — CONFIRMED (Q2).
 
-**[H4] Cycle des bloqueurs au premier usage** — CONFIRMED (Q10). Au premier déplacement, on tourne simplement le bloqueur côté sombre sans en retourner d'autre.
+**[H4] Cycle des bloqueurs (phase d'ouverture + régime normal)** — CONFIRMED (Q10, test autrice 2026-05-02). Après chaque déplacement, le bloqueur est grisé (côté sombre) et ne peut pas être déplacé au tour suivant.
+
+- **Phase d'ouverture** : les 3 bloqueurs commencent clairs. Les bloqueurs grisés s'accumulent tant que les 3 n'ont pas tous été grisés. Au 3ᵉ déplacement, les **deux premiers** redeviennent clairs ; **seul le dernier déplacé reste grisé**. La règle normale prend alors le relais. Cette règle force à activer chaque bloqueur en début de partie pour libérer le centre.
+- **Régime normal** (à partir du 4ᵉ déplacement) : un seul bloqueur est grisé à la fois — le dernier déplacé. Lorsqu'un autre est grisé à son tour, le précédent redevient clair. Impossible de déplacer deux fois de suite le même bloqueur.
 
 ## Cartes
 

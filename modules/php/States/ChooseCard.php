@@ -1,16 +1,18 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bga\Games\Duelly\States;
 
-use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\UserException;
 use Bga\Games\Duelly\Game;
 
 class ChooseCard extends GameState
 {
-    function __construct(protected Game $game)
+    public function __construct(protected Game $game)
     {
         parent::__construct($game, id: 15, type: StateType::ACTIVE_PLAYER);
     }
@@ -19,8 +21,8 @@ class ChooseCard extends GameState
     {
         $playerId = $this->game->getActivePlayerId();
         $drawnCard = $this->game->bga->globals->get('current_card');
-        $savedCardId = (int)$this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $playerId"
+        $savedCardId = (int) $this->game->getObjectFromDB(
+            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
         )['saved_card_id'];
         $savedCard = $this->game->cards->getCard($savedCardId);
 
@@ -33,24 +35,24 @@ class ChooseCard extends GameState
     #[PossibleAction]
     public function actChooseCard(int $card_id): string
     {
-        $playerId = (int)$this->game->getActivePlayerId();
+        $playerId = (int) $this->game->getActivePlayerId();
         $drawnCard = $this->game->bga->globals->get('current_card');
-        $savedCardId = (int)$this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $playerId"
+        $savedCardId = (int) $this->game->getObjectFromDB(
+            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
         )['saved_card_id'];
 
-        if ($card_id === (int)$drawnCard['id']) {
+        if ($card_id === (int) $drawnCard['id']) {
             // Play drawn card, put saved card back to bottom of deck
             $this->game->cards->insertCardOnExtremePosition($savedCardId, 'deck', false);
             $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
             $chosenCard = $drawnCard;
         } elseif ($card_id === $savedCardId) {
             // Play saved card, put drawn card back to bottom of deck
-            $this->game->cards->insertCardOnExtremePosition((int)$drawnCard['id'], 'deck', false);
+            $this->game->cards->insertCardOnExtremePosition((int) $drawnCard['id'], 'deck', false);
             $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
             $chosenCard = $this->game->cards->getCard($savedCardId);
         } else {
-            throw new \Bga\GameFramework\UserException('Invalid card choice');
+            throw new UserException('Invalid card choice');
         }
 
         // Move chosen card to "drawn" location
@@ -66,10 +68,10 @@ class ChooseCard extends GameState
         return DrawCard::resolveCard($chosenCard);
     }
 
-    function zombie(int $playerId): string
+    public function zombie(int $playerId): string
     {
         // Zombie plays the drawn card
         $drawnCard = $this->game->bga->globals->get('current_card');
-        return $this->actChooseCard((int)$drawnCard['id']);
+        return $this->actChooseCard((int) $drawnCard['id']);
     }
 }
