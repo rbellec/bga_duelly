@@ -631,11 +631,12 @@ export class Game {
         const fromCol = parseInt(args.fromCol, 10);
         const toRow = parseInt(args.toRow, 10);
         const toCol = parseInt(args.toCol, 10);
-        const previousDarkId = parseInt(args.previousDarkId, 10);
+        const revertedIds = (args.revertedIds || []).map(id => parseInt(id, 10));
 
-        // Turn previous dark blocker back to light [H4]
-        if (previousDarkId > 0) {
-            const prevEl = document.getElementById(`duelly-blocker-${previousDarkId}`);
+        // Turn reverted blockers back to light [H4]
+        // Steady state: 1 ID (the previous dark). Opening transition (3rd move): up to 2 IDs.
+        for (const id of revertedIds) {
+            const prevEl = document.getElementById(`duelly-blocker-${id}`);
             if (prevEl) {
                 prevEl.classList.remove('duelly-blocker-dark');
                 prevEl.classList.add('duelly-blocker-light');

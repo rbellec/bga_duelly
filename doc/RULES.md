@@ -47,9 +47,14 @@ Chacun à son tour, le joueur **pioche une carte** et **réalise son effet**, m�
 
 - Chaque fois qu'un joueur **ajoute un volant de la couleur adverse**, il doit déplacer un **bloqueur côté clair** sur un croisement de son choix, pour gêner l'adversaire ou libérer un croisement.
 - Exception : pas d'action de bloqueur après les cartes **Déplacer** et **Voler**.
-- Une fois positionné, le bloqueur est **tourné côté sombre** (indisponible immédiatement).
-- Le bloqueur précédemment utilisé (côté sombre) est **retourné côté clair** (redevient disponible).
-- Ce cycle continue tout au long de la partie.
+- Après chaque déplacement, le bloqueur est **tourné côté sombre** (grisé) et ne peut pas être déplacé au tour suivant.
+
+#### Cycle clair / sombre
+
+- **En cours de partie** : un seul bloqueur est grisé à la fois — celui qui vient d'être déplacé. Lorsqu'un nouveau bloqueur est grisé, le précédent redevient clair. On ne peut donc jamais déplacer deux fois de suite le même bloqueur.
+- **Phase d'ouverture** : les 3 bloqueurs commencent clairs. Les bloqueurs grisés *s'accumulent* tant que les 3 n'ont pas tous été grisés. Quand le 3ᵉ est grisé, les deux premiers redeviennent clairs ; seul le dernier déplacé reste grisé. La règle normale prend alors le relais.
+
+> *Cette règle d'ouverture oblige à activer chaque bloqueur en début de partie, ce qui libère le centre.*
 
 ### Règle importante
 
