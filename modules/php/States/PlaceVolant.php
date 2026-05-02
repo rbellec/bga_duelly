@@ -39,34 +39,12 @@ class PlaceVolant extends GameState
         $cardColor = $this->game->getCardColor($card['type']);
         $cardAction = $this->game->getCardAction($card['type']);
 
-        // For black cards, player chooses color
-        if ($cardColor === null) {
-            if ($chosenColor !== Game::COLOR_RED && $chosenColor !== Game::COLOR_BLUE) {
-                throw new UserException('Invalid color choice');
-            }
-            $volantColor = $chosenColor;
-        } else {
-            $volantColor = $cardColor;
-        }
+        $volantColor = $this->resolveVolantColor($cardColor, $chosenColor);
+        $this->assertValidPlacement($row, $col);
 
-        // Validate position
-        if ($row < 0 || $row >= Game::GRID_ROWS || $col < 0 || $col >= Game::GRID_COLS) {
-            throw new UserException('Invalid position');
-        }
-        if (!$this->game->isPositionFree($row, $col)) {
-            throw new UserException('Position is occupied');
-        }
-
-        // Place the volant
         $volantId = $this->game->placeVolant($row, $col, $volantColor);
-
-        // Move card to discard
         $this->game->cards->moveCard((int) $card['id'], 'discard');
 
-        // Stats
-        // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
-
-        // Notify
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant'), [
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
@@ -85,10 +63,46 @@ class PlaceVolant extends GameState
             return EndScore::class;
         }
 
-        // Blocker action if placed opponent's color
+        return $this->routeAfterPlacement($volantColor, $playerId, $cardAction === 'piocher');
+    }
+
+    /**
+     * Red/blue cards force the volant color; black cards require the player's chosen color.
+     */
+    private function resolveVolantColor(?string $cardColor, string $chosenColor): string
+    {
+        if ($cardColor !== null) {
+            return $cardColor;
+        }
+        if ($chosenColor !== Game::COLOR_RED && $chosenColor !== Game::COLOR_BLUE) {
+            throw new UserException('Invalid color choice');
+        }
+        return $chosenColor;
+    }
+
+    /**
+     * Throws if (row, col) is out of bounds or already occupied.
+     */
+    private function assertValidPlacement(int $row, int $col): void
+    {
+        if ($row < 0 || $row >= Game::GRID_ROWS || $col < 0 || $col >= Game::GRID_COLS) {
+            throw new UserException('Invalid position');
+        }
+        if (!$this->game->isPositionFree($row, $col)) {
+            throw new UserException('Position is occupied');
+        }
+    }
+
+    /**
+     * Picks the next state after a successful, non-winning placement:
+     * - opponent color placed + blockers available → MoveBlocker (piocher pending if applicable)
+     * - piocher card → PiocherExtra
+     * - otherwise → NextPlayer
+     */
+    private function routeAfterPlacement(string $volantColor, int $playerId, bool $isPiocher): string
+    {
         $playerColor = $this->game->getPlayerGameColor($playerId);
         $needsBlocker = ($volantColor !== $playerColor);
-        $isPiocher = ($cardAction === 'piocher');
 
         if ($needsBlocker && $this->game->getAvailableBlockers() !== []) {
             $this->game->bga->globals->set('needs_blocker_action', true);
