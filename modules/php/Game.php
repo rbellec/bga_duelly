@@ -7,6 +7,7 @@ namespace Bga\Games\Duelly;
 use RuntimeException;
 use Bga\GameFramework\Components\Deck;
 use Bga\GameFramework\Table;
+use Bga\GameFramework\UserException;
 use Bga\Games\Duelly\States\DrawCard;
 
 class Game extends Table
@@ -305,6 +306,20 @@ class Game extends Table
         return $count === 0;
     }
 
+    /**
+     * Throws if (row, col) is out of grid bounds or already occupied.
+     * Centralised so each placement-state action can validate in one call.
+     */
+    public function assertPositionInBoundsAndFree(int $row, int $col): void
+    {
+        if ($row < 0 || $row >= self::GRID_ROWS || $col < 0 || $col >= self::GRID_COLS) {
+            throw new UserException('Invalid position');
+        }
+        if (!$this->isPositionFree($row, $col)) {
+            throw new UserException('Position is occupied');
+        }
+    }
+
     public function getPieceAt(int $row, int $col): ?array
     {
         return $this->getObjectFromDB(
@@ -416,6 +431,9 @@ class Game extends Table
         );
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getAvailableBlockers(): array
     {
         return $this->getObjectListFromDB(

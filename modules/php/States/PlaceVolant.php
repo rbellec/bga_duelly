@@ -40,7 +40,7 @@ class PlaceVolant extends GameState
         $cardAction = $this->game->getCardAction($card['type']);
 
         $volantColor = $this->resolveVolantColor($cardColor, $chosenColor);
-        $this->assertValidPlacement($row, $col);
+        $this->game->assertPositionInBoundsAndFree($row, $col);
 
         $volantId = $this->game->placeVolant($row, $col, $volantColor);
         $this->game->cards->moveCard((int) $card['id'], 'discard');
@@ -78,19 +78,6 @@ class PlaceVolant extends GameState
             throw new UserException('Invalid color choice');
         }
         return $chosenColor;
-    }
-
-    /**
-     * Throws if (row, col) is out of bounds or already occupied.
-     */
-    private function assertValidPlacement(int $row, int $col): void
-    {
-        if ($row < 0 || $row >= Game::GRID_ROWS || $col < 0 || $col >= Game::GRID_COLS) {
-            throw new UserException('Invalid position');
-        }
-        if (!$this->game->isPositionFree($row, $col)) {
-            throw new UserException('Position is occupied');
-        }
     }
 
     /**
