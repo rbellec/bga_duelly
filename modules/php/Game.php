@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Duelly;
 
+use RuntimeException;
 use Bga\GameFramework\Components\Deck;
 use Bga\GameFramework\Table;
 use Bga\Games\Duelly\States\DrawCard;
@@ -116,16 +117,7 @@ class Game extends Table
         $this->cards->createCards($cards, 'deck');
         $this->cards->shuffle('deck');
 
-        // Place the 3 blockers on the board (light side)
-        foreach (self::INITIAL_BLOCKERS as $pos) {
-            $this->DbQuery(sprintf(
-                "INSERT INTO `duelly_board` (`row`, `col`, `piece_type`, `piece_color`) VALUES (%d, %d, '%s', '%s')",
-                $pos[0],
-                $pos[1],
-                self::PIECE_BLOCKER,
-                self::BLOCKER_LIGHT,
-            ));
-        }
+        $this->placeInitialBlockers();
 
         // TODO: Stats init crashes setupNewGame — BGA Studio stats.jsonc override issue
         // Stats will be re-enabled once we confirm the reload takes effect
@@ -147,29 +139,7 @@ class Game extends Table
         $firstCard = $this->cards->pickCardForLocation('deck', 'discard');
         $firstCardColor = $this->getCardColor($firstCard['type']);
 
-        // Determine starting player based on first card color
-        $players_info = $this->getCollectionFromDb('SELECT player_id AS id, player_color FROM player');
-        $startingPlayerId = null;
-        foreach ($players_info as $p) {
-            $gameColor = self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null;
-            if ($gameColor === $firstCardColor) {
-                $startingPlayerId = (int) $p['id'];
-                break;
-            }
-        }
-
-        // If black card, red starts by default
-        if ($startingPlayerId === null) {
-            foreach ($players_info as $p) {
-                $gameColor = self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null;
-                if ($gameColor === self::COLOR_RED) {
-                    $startingPlayerId = (int) $p['id'];
-                    break;
-                }
-            }
-        }
-
-        $this->gamestate->changeActivePlayer($startingPlayerId);
+        $this->gamestate->changeActivePlayer($this->chooseStartingPlayer($firstCardColor));
 
         // River variant: deal the initial face-up cards
         if ($this->isRiverMode()) {
@@ -177,6 +147,37 @@ class Game extends Table
         }
 
         return DrawCard::class;
+    }
+
+    /**
+     * Places the 3 starting blockers in their initial positions [H2], all light side.
+     */
+    private function placeInitialBlockers(): void
+    {
+        foreach (self::INITIAL_BLOCKERS as $pos) {
+            $this->DbQuery(sprintf(
+                "INSERT INTO `duelly_board` (`row`, `col`, `piece_type`, `piece_color`) VALUES (%d, %d, '%s', '%s')",
+                $pos[0],
+                $pos[1],
+                self::PIECE_BLOCKER,
+                self::BLOCKER_LIGHT,
+            ));
+        }
+    }
+
+    /**
+     * Picks the starting player from the first-card color: matching player goes first.
+     * Black card (no color) falls back to red, per rulebook.
+     */
+    private function chooseStartingPlayer(?string $firstCardColor): int
+    {
+        $targetColor = $firstCardColor ?? self::COLOR_RED;
+        foreach ($this->getCollectionFromDb('SELECT player_id AS id, player_color FROM player') as $p) {
+            if ((self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null) === $targetColor) {
+                return (int) $p['id'];
+            }
+        }
+        throw new RuntimeException('No matching player found for color: ' . $targetColor);
     }
 
     public function isRiverMode(): bool
