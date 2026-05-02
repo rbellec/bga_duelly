@@ -515,6 +515,19 @@ class Game extends \Bga\GameFramework\Table
     }
 
     /**
+     * Inserts a volant on the board and returns its new auto-increment id.
+     * Centralised so notifications carry the real DB id (used by the client to wire click handlers).
+     */
+    public function placeVolant(int $row, int $col, string $color): int
+    {
+        $this->DbQuery(sprintf(
+            "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
+            $row, $col, self::PIECE_VOLANT, $color
+        ));
+        return (int)$this->DbGetLastId();
+    }
+
+    /**
      * Moves a blocker and updates the dark/light cycle.
      *
      * Opening phase (moves 1–2): darkened blockers accumulate, no reversion.

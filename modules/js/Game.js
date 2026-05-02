@@ -586,7 +586,7 @@ export class Game {
         const row = parseInt(args.row, 10);
         const col = parseInt(args.col, 10);
         const piece = {
-            id: `new-${row}-${col}`,
+            id: parseInt(args.volant_id, 10),
             row: row,
             col: col,
             piece_type: 'volant',

@@ -103,10 +103,7 @@ class DeplacerVolant extends GameState
             throw new UserException('Position is occupied');
         }
 
-        $this->game->DbQuery(sprintf(
-            "INSERT INTO duelly_board (`row`, `col`, piece_type, piece_color) VALUES (%d, %d, '%s', '%s')",
-            $row, $col, Game::PIECE_VOLANT, $cardColor
-        ));
+        $volantId = $this->game->placeVolant($row, $col, $cardColor);
 
         $this->game->cards->moveCard((int)$card['id'], 'discard');
         // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
@@ -114,6 +111,7 @@ class DeplacerVolant extends GameState
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant (no move possible)'), [
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
+            'volant_id' => $volantId,
             'color' => $cardColor,
             'row' => $row,
             'col' => $col,
