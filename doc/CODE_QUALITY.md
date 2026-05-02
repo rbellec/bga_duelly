@@ -548,3 +548,80 @@ Vérifications : `make check` ✅, `make audit` ✅, dry-run ne touche plus à `
 
 **Hors scope (étape 9, branche dédiée)** : remédiation effective des 4 opportunités complexité actionables. Sera faite sur une branche séparée pour pouvoir être testée indépendamment via les tests auteurs prévus cette semaine + l'outil de snapshot/replay BGA Studio.
 
+---
+
+## Étape 9 — Phase B : remédiation des opportunités de complexité
+
+**Date** : 2026-05-02 (même jour)
+
+**Branche** : `quality/refactor-complexity` (off `code_quality`). PR séparée pour tester indépendamment des changements de tooling de la Phase A.
+
+**Contexte** : à la sortie de la Phase A, l'audit signale **8 findings** dont 4 actionables (CC élevé, NPath élevé, méthode trop longue) et 4 structurels (`ExcessiveClassComplexity` sur `Game`). Objectif : faire tomber les 4 actionables sans changer le comportement observable.
+
+### 9.1 — `Game::hasWinningAlignment()` (CC=35 → 2)
+
+Six boucles imbriquées quasi-identiques (4 directions de lignes-de-5 + 2 rectangles 6 volants), toutes suivant le même squelette : itérer sur les positions de départ, parcourir la forme cible, retourner `true` si toutes les positions appartiennent au set du joueur.
+
+**Extraction de 5 helpers privés** :
+- `buildVolantPositionSet(color)` — la requête SQL + construction du set O(1).
+- `fitsLine(r, c, dr, dc, len)` — bornes (la ligne reste dans la grille).
+- `hasLine(set, r, c, dr, dc, len)` — toutes les positions de la ligne sont présentes.
+- `hasRectangle(set, r, c, h, w)` — toutes les positions du rectangle sont présentes.
+- `hasAnyLineOfFive` / `hasAnyWinningRectangle` — les deux scans top-level.
+
+`hasWinningAlignment` passe de **117 lignes / CC=35 / NPath=1.6M** à **8 lignes / CC=2**. Disparaît complètement des findings PHPMD. Comportement identique bit-pour-bit (même ordre de scan, même short-circuit sur première occurrence).
+
+**Surprise mineure** : Rector a proposé `ReturnBinaryOrToEarlyReturnRector` après extraction (transformer `return A || B` en early-return). Appliqué pour cohérence avec le ruleset `earlyReturn` déjà actif sur le projet.
+
+### 9.2 — `Game::setupNewGame()` (CC=10 → ~5)
+
+Le constructeur de partie faisait 7 choses en 90+ lignes. Deux extractions naturelles :
+
+- **`placeInitialBlockers()`** — pure code motion, le foreach d'INSERT des 3 bloqueurs initiaux.
+- **`chooseStartingPlayer(?string)`** — fusion du double `foreach` original (premier passage cherche le joueur de la couleur de la première carte ; second passage en cas d'échec, fallback sur rouge) en un seul `foreach` ciblant `$firstCardColor ?? COLOR_RED`. **Comportement identique** : en Duelly, `$firstCardColor` n'est `null` que pour les cartes black, et il y a toujours un joueur rouge — donc la branche `null` du `??` correspond exactement au fallback du code original.
+
+**Surprise** : la signature `: int` (pas `?int`) impose une fin de fonction explicite. J'ajoute un `throw new RuntimeException` défensif à la fin (branche en pratique inatteignable, mais nécessaire pour le typage strict). Rector propose immédiatement `use RuntimeException;` au lieu du FQN inline — appliqué.
+
+### 9.3 — `States/PlaceVolant::actPlaceVolant()` (CC=14, NPath=640 → CC≈3)
+
+Quatre préoccupations interleavées dans une seule méthode : résolution de couleur (cartes black), validation de position (bornes + libre), placement+notification, routage vers le prochain état (MoveBlocker / PiocherExtra / NextPlayer).
+
+**Trois helpers privés** :
+- `resolveVolantColor(?string $cardColor, string $chosenColor)` — la branche carte black.
+- `assertValidPlacement(int, int)` — bornes + position libre (sera ré-extrait à l'étape 9.4 vers `Game`).
+- `routeAfterPlacement(string, int, bool)` — la machine d'état post-placement.
+
+`actPlaceVolant` devient une séquence linéaire de 8 lignes. CC s'effondre.
+
+### 9.4 — `States/MoveBlocker::actMoveBlocker()` (CC=10 → 5) + DRY position validation
+
+Découverte en travaillant sur cette méthode : la même validation `bounds + free` était maintenant dupliquée entre `PlaceVolant::assertValidPlacement` (extrait en 9.3) et l'inline de `MoveBlocker`. C'est exactement le signal qu'un audit de qualité doit produire — on remonte la duplication au moment où on l'observe, pas plus tard.
+
+**Trois mouvements coordonnés** :
+1. `Game::assertPositionInBoundsAndFree(int, int): void` (public) — la validation centralisée.
+2. `PlaceVolant` : suppression de son `assertValidPlacement` privé, délégation à `Game::assert...`.
+3. `MoveBlocker::findBlocker(int): array` (privé) — wraps le foreach + validation, throw `UserException` sur miss.
+
+**Surprise typing** : PHPStan se plaint au premier passage (`findBlocker should return array<string, mixed> but returns mixed`). Cause : `Game::getAvailableBlockers(): array` n'avait pas de docblock `@return list<array<string, mixed>>`, donc PHPStan voyait juste `array` (donc `mixed` à l'iteration). Ajout du docblock → erreur résolue. **Bonne illustration du fait que PHPStan force à propager l'information de type sur les méthodes publiques** — ce qui finit par bénéficier à tous les sites d'appel.
+
+**Surprise PHPMD** : `MissingImport` sur `\Bga\GameFramework\UserException` inline dans `Game.php`. Ajout du `use Bga\GameFramework\UserException;` qui manquait au top de `Game.php`. Rappelée par PHPMD, pas par PHPStan — chaque outil capture son angle.
+
+### Bilan Phase B
+
+| Métrique | Début Phase A | Fin Phase A | Fin Phase B |
+|---|---|---|---|
+| Findings PHPMD | 18 | 8 | **1** (structurel) |
+| `hasWinningAlignment` CC | 35 | 35 | 2 |
+| `setupNewGame` CC | 10 | 10 | ~5 |
+| `actPlaceVolant` CC | 14 | 14 | ~3 |
+| `actMoveBlocker` CC | 10 | 10 | 5 |
+| `Game` class complexity | 105 | 96 | 102 |
+| PHPStan errors (au-delà baseline) | 0 | 0 | 0 |
+| Lignes nettes ajoutées | — | — | +146 / -167 |
+
+`Game` class complexity remonte légèrement (96 → 102) parce que les helpers extraits restent dans la classe. C'est attendu — la classe `Game` est l'ancre du framework BGA, on ne peut pas la décomposer sans casser le pattern. Le finding `ExcessiveClassComplexity` reste donc, mais documenté comme **structurel et non-actionable**.
+
+**Verdict** : 4 commits indépendants (un par méthode refactorée), chacun avec un message expliquant la transformation et un disclaimer `⚠️ Untested at runtime` listant les scénarios à tester sur Studio. La PR `quality/refactor-complexity` peut être mergée séparément après validation manuelle des refactos via les tests auteurs + outil de snapshot/replay Studio.
+
+**Décision durable** : la séparation Phase A (tooling) / Phase B (refacto métier) est validée comme pattern. La Phase A produit une PR "version qui marche" mergeable rapidement sur main ; la Phase B produit une PR séparée à valider plus prudemment. C'est exactement ce qu'on attend d'un outil d'audit utilisé en revue de PR : il signale les opportunités, mais leur traitement reste manuel et progressif.
+

@@ -29,33 +29,11 @@ class MoveBlocker extends GameState
     public function actMoveBlocker(int $blocker_id, int $row, int $col): string
     {
         $playerId = (int) $this->game->getActivePlayerId();
-
-        // Validate blocker
-        $blockers = $this->game->getAvailableBlockers();
-        $validBlocker = false;
-        $blockerPiece = null;
-        foreach ($blockers as $b) {
-            if ((int) $b['id'] === $blocker_id) {
-                $validBlocker = true;
-                $blockerPiece = $b;
-                break;
-            }
-        }
-        if (!$validBlocker) {
-            throw new UserException('Invalid blocker');
-        }
-
-        // Validate destination [H3] — any free cell on the board
-        if ($row < 0 || $row >= Game::GRID_ROWS || $col < 0 || $col >= Game::GRID_COLS) {
-            throw new UserException('Invalid position');
-        }
-        if (!$this->game->isPositionFree($row, $col)) {
-            throw new UserException('Position is occupied');
-        }
+        $blockerPiece = $this->findBlocker($blocker_id);
+        $this->game->assertPositionInBoundsAndFree($row, $col);
 
         // Move the blocker; the returned IDs are blockers reverted to light [H4]
         $revertedIds = $this->game->moveBlocker($blocker_id, $row, $col);
-        // $this->game->bga->playerStats->inc('blockers_moved', 1, $playerId);
 
         $this->game->bga->notify->all('blockerMoved', clienttranslate('${player_name} moves a blocker'), [
             'player_id' => $playerId,
@@ -70,14 +48,28 @@ class MoveBlocker extends GameState
 
         $this->game->bga->globals->set('needs_blocker_action', false);
 
-        // Check if there's a pending Piocher action
-        $pendingPiocher = $this->game->bga->globals->get('pending_piocher');
-        if ($pendingPiocher) {
+        // Resume a pending Piocher draw if this MoveBlocker was triggered mid-piocher
+        if ($this->game->bga->globals->get('pending_piocher')) {
             $this->game->bga->globals->set('pending_piocher', false);
             return PiocherExtra::class;
         }
 
         return NextPlayer::class;
+    }
+
+    /**
+     * Returns the available blocker matching $blockerId, or throws if not movable.
+     *
+     * @return array<string, mixed>
+     */
+    private function findBlocker(int $blockerId): array
+    {
+        foreach ($this->game->getAvailableBlockers() as $b) {
+            if ((int) $b['id'] === $blockerId) {
+                return $b;
+            }
+        }
+        throw new UserException('Invalid blocker');
     }
 
     public function zombie(int $playerId): string

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Bga\Games\Duelly;
 
+use RuntimeException;
 use Bga\GameFramework\Components\Deck;
 use Bga\GameFramework\Table;
+use Bga\GameFramework\UserException;
 use Bga\Games\Duelly\States\DrawCard;
 
 class Game extends Table
@@ -116,16 +118,7 @@ class Game extends Table
         $this->cards->createCards($cards, 'deck');
         $this->cards->shuffle('deck');
 
-        // Place the 3 blockers on the board (light side)
-        foreach (self::INITIAL_BLOCKERS as $pos) {
-            $this->DbQuery(sprintf(
-                "INSERT INTO `duelly_board` (`row`, `col`, `piece_type`, `piece_color`) VALUES (%d, %d, '%s', '%s')",
-                $pos[0],
-                $pos[1],
-                self::PIECE_BLOCKER,
-                self::BLOCKER_LIGHT,
-            ));
-        }
+        $this->placeInitialBlockers();
 
         // TODO: Stats init crashes setupNewGame — BGA Studio stats.jsonc override issue
         // Stats will be re-enabled once we confirm the reload takes effect
@@ -147,29 +140,7 @@ class Game extends Table
         $firstCard = $this->cards->pickCardForLocation('deck', 'discard');
         $firstCardColor = $this->getCardColor($firstCard['type']);
 
-        // Determine starting player based on first card color
-        $players_info = $this->getCollectionFromDb('SELECT player_id AS id, player_color FROM player');
-        $startingPlayerId = null;
-        foreach ($players_info as $p) {
-            $gameColor = self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null;
-            if ($gameColor === $firstCardColor) {
-                $startingPlayerId = (int) $p['id'];
-                break;
-            }
-        }
-
-        // If black card, red starts by default
-        if ($startingPlayerId === null) {
-            foreach ($players_info as $p) {
-                $gameColor = self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null;
-                if ($gameColor === self::COLOR_RED) {
-                    $startingPlayerId = (int) $p['id'];
-                    break;
-                }
-            }
-        }
-
-        $this->gamestate->changeActivePlayer($startingPlayerId);
+        $this->gamestate->changeActivePlayer($this->chooseStartingPlayer($firstCardColor));
 
         // River variant: deal the initial face-up cards
         if ($this->isRiverMode()) {
@@ -177,6 +148,37 @@ class Game extends Table
         }
 
         return DrawCard::class;
+    }
+
+    /**
+     * Places the 3 starting blockers in their initial positions [H2], all light side.
+     */
+    private function placeInitialBlockers(): void
+    {
+        foreach (self::INITIAL_BLOCKERS as $pos) {
+            $this->DbQuery(sprintf(
+                "INSERT INTO `duelly_board` (`row`, `col`, `piece_type`, `piece_color`) VALUES (%d, %d, '%s', '%s')",
+                $pos[0],
+                $pos[1],
+                self::PIECE_BLOCKER,
+                self::BLOCKER_LIGHT,
+            ));
+        }
+    }
+
+    /**
+     * Picks the starting player from the first-card color: matching player goes first.
+     * Black card (no color) falls back to red, per rulebook.
+     */
+    private function chooseStartingPlayer(?string $firstCardColor): int
+    {
+        $targetColor = $firstCardColor ?? self::COLOR_RED;
+        foreach ($this->getCollectionFromDb('SELECT player_id AS id, player_color FROM player') as $p) {
+            if ((self::PLAYER_COLOR_MAP[(string) $p['player_color']] ?? null) === $targetColor) {
+                return (int) $p['id'];
+            }
+        }
+        throw new RuntimeException('No matching player found for color: ' . $targetColor);
     }
 
     public function isRiverMode(): bool
@@ -304,6 +306,20 @@ class Game extends Table
         return $count === 0;
     }
 
+    /**
+     * Throws if (row, col) is out of grid bounds or already occupied.
+     * Centralised so each placement-state action can validate in one call.
+     */
+    public function assertPositionInBoundsAndFree(int $row, int $col): void
+    {
+        if ($row < 0 || $row >= self::GRID_ROWS || $col < 0 || $col >= self::GRID_COLS) {
+            throw new UserException('Invalid position');
+        }
+        if (!$this->isPositionFree($row, $col)) {
+            throw new UserException('Position is occupied');
+        }
+    }
+
     public function getPieceAt(int $row, int $col): ?array
     {
         return $this->getObjectFromDB(
@@ -415,6 +431,9 @@ class Game extends Table
         );
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getAvailableBlockers(): array
     {
         return $this->getObjectListFromDB(
@@ -437,120 +456,107 @@ class Game extends Table
 
     public function hasWinningAlignment(string $color): bool
     {
+        $set = $this->buildVolantPositionSet($color);
+        if (count($set) < 5) {
+            return false;
+        }
+        if ($this->hasAnyLineOfFive($set)) {
+            return true;
+        }
+        return $this->hasAnyWinningRectangle($set);
+    }
+
+    /**
+     * Lines of 5 in 4 directions: horizontal, vertical, diagonal ↘, diagonal ↙.
+     *
+     * @param array<string, true> $set
+     */
+    private function hasAnyLineOfFive(array $set): bool
+    {
+        foreach ([[0, 1], [1, 0], [1, 1], [1, -1]] as [$dr, $dc]) {
+            for ($r = 0; $r < self::GRID_ROWS; $r++) {
+                for ($c = 0; $c < self::GRID_COLS; $c++) {
+                    if ($this->fitsLine($r, $c, $dr, $dc, 5) && $this->hasLine($set, $r, $c, $dr, $dc, 5)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 6-volant rectangles: 2 rows × 3 cols, or 3 rows × 2 cols.
+     *
+     * @param array<string, true> $set
+     */
+    private function hasAnyWinningRectangle(array $set): bool
+    {
+        foreach ([[2, 3], [3, 2]] as [$h, $w]) {
+            for ($r = 0; $r <= self::GRID_ROWS - $h; $r++) {
+                for ($c = 0; $c <= self::GRID_COLS - $w; $c++) {
+                    if ($this->hasRectangle($set, $r, $c, $h, $w)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Builds an O(1)-lookup set of "row,col" keys for all volants of a given color.
+     *
+     * @return array<string, true>
+     */
+    private function buildVolantPositionSet(string $color): array
+    {
         $volants = $this->getObjectListFromDB(
             "SELECT `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'",
         );
-
-        if (count($volants) < 5) {
-            return false;
-        }
-
         $set = [];
         foreach ($volants as $v) {
             $set[(int) $v['row'] . ',' . (int) $v['col']] = true;
         }
+        return $set;
+    }
 
-        // Horizontal lines of 5
-        for ($r = 0; $r < self::GRID_ROWS; $r++) {
-            for ($c = 0; $c <= self::GRID_COLS - 5; $c++) {
-                $found = true;
-                for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set["$r," . ($c + $i)])) {
-                        $found = false;
-                        break;
-                    }
-                }
-                if ($found) {
-                    return true;
+    /**
+     * True if a line of $len cells starting at ($r, $c) and stepping by ($dr, $dc) stays inside the grid.
+     */
+    private function fitsLine(int $r, int $c, int $dr, int $dc, int $len): bool
+    {
+        $endR = $r + ($len - 1) * $dr;
+        $endC = $c + ($len - 1) * $dc;
+        return $endR >= 0 && $endR < self::GRID_ROWS && $endC >= 0 && $endC < self::GRID_COLS;
+    }
+
+    /**
+     * @param array<string, true> $set
+     */
+    private function hasLine(array $set, int $r, int $c, int $dr, int $dc, int $len): bool
+    {
+        for ($i = 0; $i < $len; $i++) {
+            if (!isset($set[($r + $i * $dr) . ',' . ($c + $i * $dc)])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @param array<string, true> $set
+     */
+    private function hasRectangle(array $set, int $r, int $c, int $h, int $w): bool
+    {
+        for ($dr = 0; $dr < $h; $dr++) {
+            for ($dc = 0; $dc < $w; $dc++) {
+                if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) {
+                    return false;
                 }
             }
         }
-
-        // Vertical lines of 5
-        for ($c = 0; $c < self::GRID_COLS; $c++) {
-            for ($r = 0; $r <= self::GRID_ROWS - 5; $r++) {
-                $found = true;
-                for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set[($r + $i) . ",$c"])) {
-                        $found = false;
-                        break;
-                    }
-                }
-                if ($found) {
-                    return true;
-                }
-            }
-        }
-
-        // Diagonal top-left to bottom-right
-        for ($r = 0; $r <= self::GRID_ROWS - 5; $r++) {
-            for ($c = 0; $c <= self::GRID_COLS - 5; $c++) {
-                $found = true;
-                for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set[($r + $i) . ',' . ($c + $i)])) {
-                        $found = false;
-                        break;
-                    }
-                }
-                if ($found) {
-                    return true;
-                }
-            }
-        }
-
-        // Diagonal top-right to bottom-left
-        for ($r = 0; $r <= self::GRID_ROWS - 5; $r++) {
-            for ($c = 4; $c < self::GRID_COLS; $c++) {
-                $found = true;
-                for ($i = 0; $i < 5; $i++) {
-                    if (!isset($set[($r + $i) . ',' . ($c - $i)])) {
-                        $found = false;
-                        break;
-                    }
-                }
-                if ($found) {
-                    return true;
-                }
-            }
-        }
-
-        // 3x2 rectangle (6 volants)
-        for ($r = 0; $r <= self::GRID_ROWS - 2; $r++) {
-            for ($c = 0; $c <= self::GRID_COLS - 3; $c++) {
-                $found = true;
-                for ($dr = 0; $dr < 2; $dr++) {
-                    for ($dc = 0; $dc < 3; $dc++) {
-                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) {
-                            $found = false;
-                            break 2;
-                        }
-                    }
-                }
-                if ($found) {
-                    return true;
-                }
-            }
-        }
-
-        // 2x3 rectangle (6 volants)
-        for ($r = 0; $r <= self::GRID_ROWS - 3; $r++) {
-            for ($c = 0; $c <= self::GRID_COLS - 2; $c++) {
-                $found = true;
-                for ($dr = 0; $dr < 3; $dr++) {
-                    for ($dc = 0; $dc < 2; $dc++) {
-                        if (!isset($set[($r + $dr) . ',' . ($c + $dc)])) {
-                            $found = false;
-                            break 2;
-                        }
-                    }
-                }
-                if ($found) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return true;
     }
 
     public function getPlayerIdByGameColor(string $gameColor): int
