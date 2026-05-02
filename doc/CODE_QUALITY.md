@@ -507,3 +507,44 @@ Vérifications : `make check` ✅, `make audit` ✅, dry-run ne touche plus à `
 
 **Leçon générale** : un audit qualité statique est **excellent à signaler les opportunités d'amélioration**, mais **dangereux en auto-apply** sur un framework dont les stubs sont incomplets. Le piège n'est pas l'outil, c'est l'asymétrie entre la connaissance de Rector (stubs locaux) et la réalité d'exécution (framework distant). Sur du code BGA, la règle d'or : **tout `make fix` qui touche `Game.php` ou les classes de State doit faire l'objet d'une revue manuelle ligne par ligne avant commit**.
 
+---
+
+## Étape 8 — Phase A : tuning pour un signal sans bruit
+
+**Date** : 2026-05-02
+
+**Contexte** : reprise sur la branche après la session initiale. Objectif clarifié avec l'auteur : faire de `make audit` un **vrai outil de revue de PR**, à lancer après qu'une feature soit fonctionnelle. Pour cela, chaque finding remonté doit être **actionnable** — sinon l'outil devient du bruit qu'on apprend à ignorer.
+
+**État au démarrage** : merge `bloqueurs` apporté dans la branche (règle des bloqueurs [H4] + nouvelle méthode `Game::placeVolant()` centralisant l'INSERT volant). Audit montre 18 findings PHPMD dont ~10 sont des faux positifs structurels.
+
+**Actions** :
+
+1. **`phpmd.xml`** : exclusion de `UnusedFormalParameter` du ruleset `unusedcode`. Toutes les occurrences (8 sur 18) sont des **callbacks framework imposés** :
+   - `actX($playerId, ...)` sur les `#[PossibleAction]` (paramètre injecté par le framework)
+   - `zombie($activePlayerId)` sur les classes State
+   - `upgradeTableDb($from_version)` sur `Table`
+   - `setupNewGame($players, $options)` (`$options` toujours `[]` dans l'API actuelle)
+   On ne peut rien y changer sans casser le contrat — c'est du bruit définitif.
+
+2. **`Game::refillRiver()`** : annotation `@SuppressWarnings("PHPMD.CountInLoopExpression")` avec docblock expliquant que `count($this->getRiverCards())` doit être réévalué à chaque tour parce que `pickCardForLocation('deck', 'river')` mute la location 'river'. La règle PHPMD est correcte sur le principe (on évite `count()` dans une boucle), mais factuellement fausse ici (le count est dynamique). C'est exactement le cas-limite qui justifie une annotation localisée plutôt qu'une exclusion globale.
+
+**Résultat** : 18 → **8 findings PHPMD**, tous des vraies opportunités de complexité :
+
+| Lieu | Finding | Plan de remédiation |
+|---|---|---|
+| `Game.php:11` | `ExcessiveClassComplexity` 105 | Inhérent au pattern BGA, `Game.php` est central par construction |
+| `Game::setupNewGame()` | CC=10 | Extraire `placeInitialBlockers()` + `chooseStartingPlayer()` |
+| `Game::hasWinningAlignment()` | CC=35 / NPath=1.6M / 117 lignes | Extraction de helpers `hasLine()` + `hasRectangle()` (pattern très régulier) |
+| `States/MoveBlocker::actMoveBlocker()` | CC=10 | Borderline, à voir |
+| `States/PlaceVolant::actPlaceVolant()` | CC=14 / NPath=640 | Split du branchement piocher/coller/normal |
+
+**Décisions** :
+- Annotation localisée (option 2) plutôt qu'exclusion globale de `CountInLoopExpression` : la règle est utile en général, on ne la désactive pas pour un seul cas justifié. Le `@SuppressWarnings` documente la décision dans le code, là où elle s'applique.
+- `ExcessiveClassComplexity` sur `Game` n'est **pas** corrigeable sans casser le pattern BGA (la classe `Game` est l'ancre du framework, elle agrège les responsabilités). On choisit de le laisser tel quel comme finding "de fond" non-actionable, plutôt que de relever le seuil ou exclure la règle.
+
+**État après** :
+- `make audit` produit une sortie de **8 lignes**, toutes lisibles en un scroll, toutes actionables ou justifiées comme structurelles.
+- L'outil est désormais utilisable comme étape de revue de PR : si après une feature, l'audit signale autre chose que ces 8 findings de fond, c'est un signal réel à traiter.
+
+**Hors scope (étape 9, branche dédiée)** : remédiation effective des 4 opportunités complexité actionables. Sera faite sur une branche séparée pour pouvoir être testée indépendamment via les tests auteurs prévus cette semaine + l'outil de snapshot/replay BGA Studio.
+
