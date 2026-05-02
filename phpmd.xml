@@ -31,6 +31,15 @@
         <exclude name="LongVariable"/>
     </rule>
 
-    <rule ref="rulesets/unusedcode.xml"/>
+    <rule ref="rulesets/unusedcode.xml">
+        <!--
+            BGA framework imposes callback signatures we cannot change:
+            - actX($playerId, ...) on PossibleAction handlers (param injected by framework)
+            - zombie($activePlayerId) on State classes
+            - upgradeTableDb($from_version) on Table
+            - setupNewGame($players, $options) — $options always [] in current API
+        -->
+        <exclude name="UnusedFormalParameter"/>
+    </rule>
 
 </ruleset>

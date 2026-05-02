@@ -189,6 +189,11 @@ class Game extends Table
         return array_values($this->cards->getCardsInLocation('river'));
     }
 
+    /**
+     * @SuppressWarnings("PHPMD.CountInLoopExpression")
+     * count() is intentionally re-evaluated each iteration: pickCardForLocation()
+     * mutates the 'river' location, so getRiverCards() returns a different list each tick.
+     */
     public function refillRiver(): array
     {
         $added = [];
