@@ -24,7 +24,7 @@ Chaque hypothèse est marquée d'un identifiant [Hx]. Statut : CONFIRMED / UPDAT
 
 **[H6] Déplacer : pas hors du plateau** — CONFIRMED (Q9).
 
-**[H13] Déplacer : directions de mouvement** — RESOLVED. La règle officielle est 8 directions (diagonales incluses). Le défaut de l'option de table a été basculé sur "Mouvement étendu" ; "Mouvement classique" (4 directions orthogonales) est conservé comme variante facultative.
+**[H13] Directions de mouvement et d'adjacence** — RESOLVED pour Déplacer (8 directions, diagonales incluses). L'option de table « Movement and adjacency » s'applique aussi à la définition d'« à côté » pour les cartes Coller : en mode étendu (8 directions), un volant peut se coller à un volant adverse ou à un bloqueur sur les 8 cases voisines, pas uniquement les 4 orthogonales. « Mouvement classique » (4 directions) reste disponible comme variante.
 
 **[H7] Voler : couleur de la carte** — Inchangé (pas questionné, évident à la relecture).
 

@@ -1,9 +1,9 @@
 {
     "100": {
-        "name": "Movement rules",
+        "name": "Movement and adjacency",
         "values": {
-            "1": { "name": "Classic (4 directions)", "tmdisplay": "Classic movement", "description": "Volants move orthogonally only (up, down, left, right)" },
-            "2": { "name": "Extended (8 directions)", "tmdisplay": "Extended movement", "description": "Volants move in all directions including diagonals" }
+            "1": { "name": "Classic (4 directions)", "tmdisplay": "Classic directions", "description": "Volants move and Coller adjacency use the 4 orthogonal directions only (up, down, left, right)" },
+            "2": { "name": "Extended (8 directions)", "tmdisplay": "Extended directions", "description": "Volants move and Coller adjacency include the 4 diagonals (8 directions total)" }
         },
         "default": 2
     },

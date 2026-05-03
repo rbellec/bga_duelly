@@ -377,7 +377,8 @@ class Game extends Table
 
     public function getCollerPositions(string $cardColor): array
     {
-        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+        // [H13] Adjacency follows the same direction option as Déplacer (4 or 8 directions)
+        $directions = $this->getMovementDirections();
         $targetColor = $this->getOpponentColor($cardColor);
 
         // Primary targets: volants of the OPPOSITE color (livret p.6)
