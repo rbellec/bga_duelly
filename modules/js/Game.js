@@ -298,7 +298,9 @@ export class Game {
                 </div>
             </div>
             <div id="duelly-board-wrap">
-                <div id="duelly-board"></div>
+                <div id="duelly-board-frame">
+                    <div id="duelly-board"></div>
+                </div>
             </div>
         `);
 
