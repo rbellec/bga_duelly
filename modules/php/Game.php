@@ -55,6 +55,26 @@ class Game extends Table
         self::CARD_VOLER_BLUE => 2,
     ];
 
+    // TEST-ONLY deck (16 cards: 1R + 1B + 6 black volants + 1 of each special).
+    // Lets us exercise every card type quickly. Toggle via USE_TEST_DISTRIBUTION below;
+    // intentionally NOT exposed in BGA options to avoid shipping it to prod by mistake.
+    public const TEST_CARD_DISTRIBUTION = [
+        self::CARD_VOLANT_RED => 1,
+        self::CARD_VOLANT_BLUE => 1,
+        self::CARD_VOLANT_BLACK => 6,
+        self::CARD_COLLER_RED => 1,
+        self::CARD_COLLER_BLUE => 1,
+        self::CARD_DEPLACER_RED => 1,
+        self::CARD_DEPLACER_BLUE => 1,
+        self::CARD_PIOCHER_RED => 1,
+        self::CARD_PIOCHER_BLUE => 1,
+        self::CARD_VOLER_RED => 1,
+        self::CARD_VOLER_BLUE => 1,
+    ];
+
+    // Flip to true ONLY for local testing — never commit `true` to main.
+    private const USE_TEST_DISTRIBUTION = true;
+
     // Blocker states
     public const BLOCKER_LIGHT = 'light';
     public const BLOCKER_DARK = 'dark';
@@ -110,9 +130,10 @@ class Game extends Table
 
         $this->reloadPlayersBasicInfos();
 
-        // Create the deck of 64 cards
+        // Create the deck (test or full) — see TEST_CARD_DISTRIBUTION above.
+        $distribution = self::USE_TEST_DISTRIBUTION ? self::TEST_CARD_DISTRIBUTION : self::CARD_DISTRIBUTION;
         $cards = [];
-        foreach (self::CARD_DISTRIBUTION as $type => $nbr) {
+        foreach ($distribution as $type => $nbr) {
             $cards[] = ['type' => $type, 'type_arg' => 0, 'nbr' => $nbr];
         }
         $this->cards->createCards($cards, 'deck');
