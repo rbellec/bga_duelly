@@ -11,6 +11,34 @@ Pour chaque question, nous indiquons :
 
 ---
 
+## Message groupé à envoyer aux auteurs
+
+> Brouillon prêt à envoyer (en attente de retour). Une fois les réponses reçues, déplacer les questions vers la section CLOSED avec la date.
+
+Bonjour Sandrine et Lucas,
+
+Quelques dernières précisions de règle nous seraient utiles pour finaliser l'adaptation BGA :
+
+**1. Configuration « 3×2 » : 5 ou 6 volants ?** *(Q7)*
+La règle dit « aligner 5 volants… ou bien en groupé 3×2 ». Un rectangle 3×2 contient 6 cases ; le « 5 » concerne-t-il uniquement les lignes, le 3×2 étant alors une condition à 6 volants ? Hypothèse actuelle : rectangle plein de 6 volants.
+
+**2. Déplacer — diagonales autorisées ?** *(Q13)*
+La règle dit « d'un seul croisement dans le sens que vous souhaitez ». Cela inclut-il les 4 diagonales (8 directions au total) ou est-ce limité aux 4 directions orthogonales ? Hypothèse actuelle : 8 directions par défaut, avec une option « Classic » à 4 directions également disponible.
+
+**3. Coller — repli sur un bloqueur, à quel moment exactement ?** *(Q14)*
+Le livret dit « à côté d'un Volant de l'autre couleur, ou d'un Bloqueur s'il n'y a pas encore de Volant ». Deux lectures possibles :
+- (a) Aucun volant **du tout** sur le plateau (lecture littérale) — ne s'applique qu'au tout premier coup de la partie.
+- (b) Aucun volant **de la couleur opposée** (lecture par contexte) — chaque fois que la cible primaire est introuvable.
+
+Nous avons retenu (b), plus jouable : sinon une carte Coller pour la couleur dominante peut devenir injouable jusqu'à ce que l'adversaire pose un volant. Pouvez-vous confirmer ?
+
+**4. Question annexe — vocabulaire** *(Q14)*
+Sur certaines cartes Coller, le bloqueur est désigné comme *manomètre*. Le terme officiel actuel est-il bien *bloqueur* ? Si oui, on conserve juste une note explicative pour les joueurs qui auraient l'ancienne édition.
+
+Merci pour votre temps !
+
+---
+
 ## Questions ouvertes (OPEN)
 
 ### Q1. [RULES-VISUAL] Position initiale des 3 bloqueurs
@@ -126,6 +154,28 @@ Pour chaque question, nous indiquons :
 **Status :** CLOSED (2025-04-15) — N/A, Jokers supprimés
 
 **Réponse :** "On annule le Joker du jeu."
+
+---
+
+### Q14. [RULES-IMPLICIT / CARD-TEXT] Coller — condition de repli sur bloqueur, et nomenclature *manomètre*
+**Status :** ASSUMED (2026-05-03) — précision à confirmer par les auteurs
+
+**Ce que dit le livret (p.6) :** « Placez le Volant Rouge ou Bleu obligatoirement à côté d'un Volant de l'autre couleur, ou d'un Bloqueur s'il n'y a pas encore de Volant. »
+
+**Couleur cible — non ambigu :** le volant à poser va à côté d'un volant de **l'autre couleur** (livret + cartes). C'est bien ce que fait le code (`getOpponentColor`).
+
+**Repli sur bloqueur — interprétation à valider :** la formulation « s'il n'y a pas encore de Volant » est lisible de deux façons :
+- (a) Aucun volant **du tout** sur le plateau (lecture littérale) — ne s'applique qu'au tout premier coup de la partie.
+- (b) Aucun volant **de la couleur opposée** (lecture par contexte) — chaque fois que la cible primaire de la règle est introuvable. C'est l'interprétation **retenue dans le code**, plus jouable : sinon la carte Coller pour la couleur dominante deviendrait injouable jusqu'à ce que l'adversaire pose un volant.
+
+**Repli ultime (programmation) :** si aucun volant de la couleur opposée ET aucune case libre adjacente à un bloqueur, la carte se joue sur n'importe quelle case libre — évident pour les auteurs, à expliciter dans le code pour ne pas bloquer la partie.
+
+**Vocabulaire — *manomètre* vs *bloqueur* :** certaines anciennes cartes Coller utilisent *manomètre* à la place de *bloqueur*. Le livret n'utilise plus que *bloqueur*. À conserver comme note pour les joueurs / traducteurs.
+
+**Impact code :**
+- `Game.php::getCollerPositions` : cible volants de la couleur opposée ; repli sur bloqueurs uniquement si aucun volant opposé n'existe.
+- `PlaceColler::getArgs` : repli ultime sur toutes cases libres si la liste précédente est vide.
+- `RULES.md` : section Coller alignée sur le livret + notes sur le repli ultime et la nomenclature.
 
 ---
 

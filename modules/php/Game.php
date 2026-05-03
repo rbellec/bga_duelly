@@ -377,14 +377,21 @@ class Game extends Table
 
     public function getCollerPositions(string $cardColor): array
     {
-        $targetColor = $this->getOpponentColor($cardColor);
         $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+        $targetColor = $this->getOpponentColor($cardColor);
 
+        // Primary targets: volants of the OPPOSITE color (livret p.6)
         $targets = $this->getObjectListFromDB(
-            'SELECT `row`, `col` FROM duelly_board WHERE ' .
-            "(piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$targetColor') " .
-            "OR piece_type = '" . self::PIECE_BLOCKER . "'",
+            'SELECT `row`, `col` FROM duelly_board ' .
+            "WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$targetColor'",
         );
+
+        // Fallback: if no volant of the opposite color exists, blockers become valid targets
+        if ($targets === []) {
+            $targets = $this->getObjectListFromDB(
+                "SELECT `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_BLOCKER . "'",
+            );
+        }
 
         $positions = [];
         $seen = [];

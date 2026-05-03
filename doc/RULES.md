@@ -73,8 +73,12 @@ Placer au choix un volant Bleu **ou** Rouge. Si le joueur ajoute un volant de la
 ### Coller (Rouge / Bleu)
 
 Placer le volant de la couleur indiquée **obligatoirement adjacent** (horizontalement ou verticalement) à :
-- Un volant de **l'autre couleur**, OU
-- Un **bloqueur** s'il n'y a pas encore de volant sur le plateau.
+- Un volant de **l'autre couleur** (livret p.6 : « à côté d'un Volant de l'autre couleur »), OU
+- Un **bloqueur** s'il n'y a aucun volant de la couleur opposée sur le plateau.
+
+> Note 1 — Repli ultime : si aucun volant de la couleur opposée et aucune case libre adjacente à un bloqueur, la carte se joue sur n'importe quelle case libre (cf. Q14 dans `AUTHOR_QUESTIONS.md`).
+>
+> Note 2 — Vocabulaire : sur certaines anciennes cartes Coller, le bloqueur est appelé *manomètre* — c'est l'ancien nom du même composant. Le livret de règles n'utilise plus que *bloqueur*.
 
 ### Déplacer (Rouge / Bleu)
 

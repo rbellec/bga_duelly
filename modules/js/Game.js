@@ -124,7 +124,8 @@ class PlaceCollerState {
 
         this.game.selectedColor = args.cardColor;
         this.bga.statusBar.setTitle(
-            _('${you} must stick a ${color} volant adjacent to an opponent\'s piece').replace('${color}', args.cardColor)
+            _('${you} must stick a ${color} volant adjacent to an opposite-colored volant (or a blocker if none exists)')
+                .replace('${color}', args.cardColor)
         );
         this.game.highlightPositions(args.validPositions);
     }
