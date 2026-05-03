@@ -129,12 +129,12 @@
 }
 
 .duelly-selected {
-    box-shadow: 0 0 0 3px gold, 0 0 10px rgba(255, 215, 0, 0.5);
+    box-shadow: 0 0 0 3px rgba(120, 220, 255, 1), 0 0 12px rgba(180, 240, 255, 0.7);
 }
 
 @keyframes duelly-pulse {
-    0%, 100% { box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.4); }
-    50% { box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.8); }
+    0%, 100% { box-shadow: 0 0 0 2px rgba(120, 220, 255, 0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(120, 220, 255, 0.8); }
 }
 
 /* ─── Animations: piece destroy (Voler) ─── */
