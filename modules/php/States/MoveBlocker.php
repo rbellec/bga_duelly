@@ -69,7 +69,7 @@ class MoveBlocker extends GameState
                 return $b;
             }
         }
-        throw new UserException('Invalid blocker');
+        throw new UserException(clienttranslate('Invalid blocker'));
     }
 
     public function zombie(int $playerId): string

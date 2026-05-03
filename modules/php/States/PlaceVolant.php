@@ -45,11 +45,13 @@ class PlaceVolant extends GameState
         $volantId = $this->game->placeVolant($row, $col, $volantColor);
         $this->game->cards->moveCard((int) $card['id'], 'discard');
 
-        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant'), [
+        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color_label} volant'), [
+            'i18n' => ['color_label'],
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
             'volant_id' => $volantId,
             'color' => $volantColor,
+            'color_label' => $volantColor === Game::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
             'row' => $row,
             'col' => $col,
             'card' => $card,
@@ -75,7 +77,7 @@ class PlaceVolant extends GameState
             return $cardColor;
         }
         if ($chosenColor !== Game::COLOR_RED && $chosenColor !== Game::COLOR_BLUE) {
-            throw new UserException('Invalid color choice');
+            throw new UserException(clienttranslate('Invalid color choice'));
         }
         return $chosenColor;
     }

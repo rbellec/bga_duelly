@@ -332,10 +332,10 @@ class Game extends Table
     public function assertPositionInBoundsAndFree(int $row, int $col): void
     {
         if ($row < 0 || $row >= self::GRID_ROWS || $col < 0 || $col >= self::GRID_COLS) {
-            throw new UserException('Invalid position');
+            throw new UserException(clienttranslate('Invalid position'));
         }
         if (!$this->isPositionFree($row, $col)) {
-            throw new UserException('Position is occupied');
+            throw new UserException(clienttranslate('Position is occupied'));
         }
     }
 

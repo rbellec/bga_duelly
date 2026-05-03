@@ -52,7 +52,7 @@ class ChooseCard extends GameState
             $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
             $chosenCard = $this->game->cards->getCard($savedCardId);
         } else {
-            throw new UserException('Invalid card choice');
+            throw new UserException(clienttranslate('Invalid card choice'));
         }
 
         // Move chosen card to "drawn" location

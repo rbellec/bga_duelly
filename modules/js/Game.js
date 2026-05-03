@@ -131,7 +131,11 @@ class PlaceVolantState {
             }, { color: 'blue' });
         } else {
             this.game.selectedColor = cardColor;
-            this.bga.statusBar.setTitle(_('${you} must place a ${color} volant').replace('${color}', cardColor));
+            this.bga.statusBar.setTitle(
+                cardColor === 'red'
+                    ? _('${you} must place a red volant')
+                    : _('${you} must place a blue volant')
+            );
             this.game.highlightFreePositions(args.freePositions);
         }
     }
@@ -151,8 +155,9 @@ class PlaceCollerState {
 
         this.game.selectedColor = args.cardColor;
         this.bga.statusBar.setTitle(
-            _('${you} must stick a ${color} volant adjacent to an opposite-colored volant (or a blocker if none exists)')
-                .replace('${color}', args.cardColor)
+            args.cardColor === 'red'
+                ? _('${you} must stick a red volant adjacent to an opposite-colored volant (or a blocker if none exists)')
+                : _('${you} must stick a blue volant adjacent to an opposite-colored volant (or a blocker if none exists)')
         );
         this.game.highlightPositions(args.validPositions);
     }
@@ -177,7 +182,9 @@ class DeplacerVolantState {
         }
 
         this.bga.statusBar.setTitle(
-            _('${you} must select a ${color} volant to move').replace('${color}', args.cardColor)
+            args.cardColor === 'red'
+                ? _('${you} must select a red volant to move')
+                : _('${you} must select a blue volant to move')
         );
         this.game.deplacerMoves = args.moves;
         this.game.highlightMovableVolants(args.moves);
@@ -206,7 +213,9 @@ class VolerVolantState {
         }
 
         this.bga.statusBar.setTitle(
-            _('${you} must select a ${color} volant to steal').replace('${color}', args.cardColor)
+            args.cardColor === 'red'
+                ? _('${you} must select a red volant to steal')
+                : _('${you} must select a blue volant to steal')
         );
         this.game.highlightStealableVolants(args.targets);
     }
