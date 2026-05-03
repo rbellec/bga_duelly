@@ -55,13 +55,13 @@ class Game extends Table
         self::CARD_VOLER_BLUE => 2,
     ];
 
-    // TEST-ONLY deck (16 cards: 1R + 1B + 6 black volants + 1 of each special).
-    // Lets us exercise every card type quickly. Toggle via USE_TEST_DISTRIBUTION below;
-    // intentionally NOT exposed in BGA options to avoid shipping it to prod by mistake.
+    // TEST-ONLY deck — one card of each type. Lets us exercise every card mechanic
+    // quickly. Selected via OPT_CARD_SOURCE = OPT_CARD_SOURCE_TEST in the BGA option UI
+    // (alpha-testing convenience; switch the gameoptions.json default before any prod release).
     public const TEST_CARD_DISTRIBUTION = [
         self::CARD_VOLANT_RED => 1,
         self::CARD_VOLANT_BLUE => 1,
-        self::CARD_VOLANT_BLACK => 6,
+        self::CARD_VOLANT_BLACK => 1,
         self::CARD_COLLER_RED => 1,
         self::CARD_COLLER_BLUE => 1,
         self::CARD_DEPLACER_RED => 1,
@@ -71,9 +71,6 @@ class Game extends Table
         self::CARD_VOLER_RED => 1,
         self::CARD_VOLER_BLUE => 1,
     ];
-
-    // Flip to true ONLY for local testing — never commit `true` to main.
-    private const USE_TEST_DISTRIBUTION = true;
 
     // Blocker states
     public const BLOCKER_LIGHT = 'light';
@@ -88,6 +85,7 @@ class Game extends Table
     public const OPT_CARD_SOURCE = 101;
     public const OPT_CARD_SOURCE_CLASSIC = 1;
     public const OPT_CARD_SOURCE_RIVER = 2;
+    public const OPT_CARD_SOURCE_TEST = 3;
     public const RIVER_SIZE = 2;
 
     // Player colors mapping (player_color hex => game color)
@@ -130,8 +128,11 @@ class Game extends Table
 
         $this->reloadPlayersBasicInfos();
 
-        // Create the deck (test or full) — see TEST_CARD_DISTRIBUTION above.
-        $distribution = self::USE_TEST_DISTRIBUTION ? self::TEST_CARD_DISTRIBUTION : self::CARD_DISTRIBUTION;
+        // Create the deck — full distribution by default; test deck if the table option is set.
+        $sourceOpt = (int) $this->bga->tableOptions->get(self::OPT_CARD_SOURCE);
+        $distribution = ($sourceOpt === self::OPT_CARD_SOURCE_TEST)
+            ? self::TEST_CARD_DISTRIBUTION
+            : self::CARD_DISTRIBUTION;
         $cards = [];
         foreach ($distribution as $type => $nbr) {
             $cards[] = ['type' => $type, 'type_arg' => 0, 'nbr' => $nbr];
