@@ -83,8 +83,8 @@ Définies dans le constructeur de chaque `GameState ACTIVE_PLAYER`. La version `
 | `Blue` | `Bleu` |
 | `${you} must place a red volant` | `${you} doit placer un volant rouge` |
 | `${you} must place a blue volant` | `${you} doit placer un volant bleu` |
-| `${you} must stick a red volant adjacent to an opposite-colored volant (or a blocker if none exists)` | `${you} doit coller un volant rouge à côté d'un volant de couleur opposée (ou d'un bloqueur s'il n'y en a aucun)` |
-| `${you} must stick a blue volant adjacent to an opposite-colored volant (or a blocker if none exists)` | `${you} doit coller un volant bleu à côté d'un volant de couleur opposée (ou d'un bloqueur s'il n'y en a aucun)` |
+| `${you} must stick a red volant adjacent to an opposite-colored volant (or to a blocker if none exist)` | `${you} doit coller un volant rouge à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe)` |
+| `${you} must stick a blue volant adjacent to an opposite-colored volant (or to a blocker if none exist)` | `${you} doit coller un volant bleu à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe)` |
 | `${you} cannot move any volant — place one instead` | `${you} ne peut déplacer aucun volant — place-en un à la place` |
 | `${you} must select a red volant to move` | `${you} doit sélectionner un volant rouge à déplacer` |
 | `${you} must select a blue volant to move` | `${you} doit sélectionner un volant bleu à déplacer` |
@@ -126,12 +126,10 @@ Définies dans le constructeur de chaque `GameState ACTIVE_PLAYER`. La version `
 
 | Source (EN) | Traduction (FR) |
 |---|---|
-| `Red volant` | `Volant rouge` |
-| `Blue volant` | `Volant bleu` |
 | `Active blocker` | `Bloqueur actif` |
 | `Inactive blocker (cannot move this turn)` | `Bloqueur inactif (ne peut pas être déplacé ce tour)` |
 
-> Note sur la cohérence terminologique : les étiquettes de cartes utilisent `Red Volant` (V majuscule), les tooltips de pièces utilisent `Red volant` (v minuscule) — BGA les considère comme 2 chaînes distinctes. Les deux se traduisent en `Volant rouge` en français.
+> Les tooltips de volants `Red Volant` / `Blue Volant` réutilisent les chaînes déjà listées en section « Étiquettes des cartes » ci-dessous (une seule entrée à traduire pour les deux usages).
 
 ### Étiquettes des cartes
 

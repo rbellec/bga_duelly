@@ -156,8 +156,8 @@ class PlaceCollerState {
         this.game.selectedColor = args.cardColor;
         this.bga.statusBar.setTitle(
             args.cardColor === 'red'
-                ? _('${you} must stick a red volant adjacent to an opposite-colored volant (or a blocker if none exists)')
-                : _('${you} must stick a blue volant adjacent to an opposite-colored volant (or a blocker if none exists)')
+                ? _('${you} must stick a red volant adjacent to an opposite-colored volant (or to a blocker if none exist)')
+                : _('${you} must stick a blue volant adjacent to an opposite-colored volant (or to a blocker if none exist)')
         );
         this.game.highlightPositions(args.validPositions);
     }
@@ -448,7 +448,7 @@ export class Game {
                 ? _('Inactive blocker (cannot move this turn)')
                 : _('Active blocker');
         }
-        return piece.piece_color === 'red' ? _('Red volant') : _('Blue volant');
+        return piece.piece_color === 'red' ? _('Red Volant') : _('Blue Volant');
     }
 
     showCurrentCard(card) {
