@@ -6,3 +6,7 @@
 # PHP quality tools — cache files
 .php-cs-fixer.cache
 files
+
+# Claude Code: worktrees and per-session state should not be tracked
+.claude/worktrees/
+.claude/local/
