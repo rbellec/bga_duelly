@@ -41,7 +41,7 @@ class DeplacerVolant extends GameState
         // Validate
         $moves = $this->game->getDeplacerMoves($cardColor);
         if (!isset($moves[$volant_id])) {
-            throw new UserException('Invalid volant to move');
+            throw new UserException(clienttranslate('Invalid volant to move'));
         }
 
         $validDest = false;
@@ -52,7 +52,7 @@ class DeplacerVolant extends GameState
             }
         }
         if (!$validDest) {
-            throw new UserException('Invalid destination');
+            throw new UserException(clienttranslate('Invalid destination'));
         }
 
         // Get old position for notification
@@ -66,10 +66,12 @@ class DeplacerVolant extends GameState
         $this->game->cards->moveCard((int) $card['id'], 'discard');
         // $this->game->bga->playerStats->inc('volants_moved', 1, $playerId);
 
-        $this->game->bga->notify->all('volantMoved', clienttranslate('${player_name} moves a ${color} volant'), [
+        $this->game->bga->notify->all('volantMoved', clienttranslate('${player_name} moves a ${color_label} volant'), [
+            'i18n' => ['color_label'],
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
             'color' => $cardColor,
+            'color_label' => $cardColor === Game::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
             'volant_id' => $volant_id,
             'fromRow' => (int) $volant['row'],
             'fromCol' => (int) $volant['col'],
@@ -101,7 +103,7 @@ class DeplacerVolant extends GameState
         $cardColor = $this->game->getCardColor($card['type']);
 
         if (!$this->game->isPositionFree($row, $col)) {
-            throw new UserException('Position is occupied');
+            throw new UserException(clienttranslate('Position is occupied'));
         }
 
         $volantId = $this->game->placeVolant($row, $col, $cardColor);
@@ -109,11 +111,13 @@ class DeplacerVolant extends GameState
         $this->game->cards->moveCard((int) $card['id'], 'discard');
         // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
-        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color} volant (no move possible)'), [
+        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color_label} volant (no move possible)'), [
+            'i18n' => ['color_label'],
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
             'volant_id' => $volantId,
             'color' => $cardColor,
+            'color_label' => $cardColor === Game::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
             'row' => $row,
             'col' => $col,
             'card' => $card,

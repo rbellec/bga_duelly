@@ -41,7 +41,7 @@ class ChooseFromRiver extends GameState
             'river' => $this->takeFromRiver($card_id),
             'hidden' => $this->takeFromDeck(),
             'saved' => $this->takeSaved($playerId, $card_id),
-            default => throw new UserException('Invalid card source'),
+            default => throw new UserException(clienttranslate('Invalid card source')),
         };
 
         $this->game->bga->globals->set('current_card', $chosenCard);
@@ -62,7 +62,7 @@ class ChooseFromRiver extends GameState
     {
         $card = $this->game->cards->getCard($cardId);
         if (!$card || $card['location'] !== 'river') {
-            throw new UserException('Card is not in the river');
+            throw new UserException(clienttranslate('Card is not in the river'));
         }
         $this->game->cards->moveCard($cardId, 'drawn');
         return $card;
@@ -71,7 +71,7 @@ class ChooseFromRiver extends GameState
     private function takeFromDeck(): array
     {
         if ($this->game->cards->countCardInLocation('deck') === 0) {
-            throw new UserException('Deck is empty');
+            throw new UserException(clienttranslate('Deck is empty'));
         }
         return $this->game->cards->pickCardForLocation('deck', 'drawn');
     }
@@ -82,7 +82,7 @@ class ChooseFromRiver extends GameState
             "SELECT saved_card_id FROM player WHERE player_id = $playerId",
         )['saved_card_id'];
         if (!$savedCardId || $savedCardId !== $cardId) {
-            throw new UserException('No such saved card');
+            throw new UserException(clienttranslate('No such saved card'));
         }
         $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
         $this->game->cards->moveCard($savedCardId, 'drawn');

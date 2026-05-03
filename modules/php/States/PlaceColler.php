@@ -52,7 +52,7 @@ class PlaceColler extends GameState
             }
         }
         if (!$valid) {
-            throw new UserException('Invalid position for Coller');
+            throw new UserException(clienttranslate('Invalid position for Coller'));
         }
 
         // Place the volant
@@ -61,11 +61,13 @@ class PlaceColler extends GameState
         $this->game->cards->moveCard((int) $card['id'], 'discard');
         // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
-        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} sticks a ${color} volant'), [
+        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} sticks a ${color_label} volant'), [
+            'i18n' => ['color_label'],
             'player_id' => $playerId,
             'player_name' => $this->game->getPlayerNameById($playerId),
             'volant_id' => $volantId,
             'color' => $cardColor,
+            'color_label' => $cardColor === Game::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
             'row' => $row,
             'col' => $col,
             'card' => $card,
