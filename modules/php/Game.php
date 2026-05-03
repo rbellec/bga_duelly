@@ -55,13 +55,13 @@ class Game extends Table
         self::CARD_VOLER_BLUE => 2,
     ];
 
-    // TEST-ONLY deck (16 cards: 1R + 1B + 6 black volants + 1 of each special).
-    // Lets us exercise every card type quickly. Toggle via USE_TEST_DISTRIBUTION below;
-    // intentionally NOT exposed in BGA options to avoid shipping it to prod by mistake.
+    // TEST-ONLY deck — one card of each type. Lets us exercise every card mechanic
+    // quickly. Selected via OPT_CARD_SOURCE = OPT_CARD_SOURCE_TEST in the BGA option UI
+    // (alpha-testing convenience; switch the gameoptions.json default before any prod release).
     public const TEST_CARD_DISTRIBUTION = [
         self::CARD_VOLANT_RED => 1,
         self::CARD_VOLANT_BLUE => 1,
-        self::CARD_VOLANT_BLACK => 6,
+        self::CARD_VOLANT_BLACK => 1,
         self::CARD_COLLER_RED => 1,
         self::CARD_COLLER_BLUE => 1,
         self::CARD_DEPLACER_RED => 1,
@@ -72,22 +72,20 @@ class Game extends Table
         self::CARD_VOLER_BLUE => 1,
     ];
 
-    // Flip to true ONLY for local testing — never commit `true` to main.
-    private const USE_TEST_DISTRIBUTION = true;
-
     // Blocker states
     public const BLOCKER_LIGHT = 'light';
     public const BLOCKER_DARK = 'dark';
 
     // Game options [H13]
     public const OPT_MOVEMENT = 100;
-    public const OPT_MOVEMENT_CLASSIC = 1;    // 4 directions (orthogonal)
-    public const OPT_MOVEMENT_EXTENDED = 2;   // 8 directions (+ diagonals)
+    public const OPT_MOVEMENT_PLUS = 1;       // « + » variant — 4 directions (orthogonal only)
+    public const OPT_MOVEMENT_STANDARD = 2;   // Official rule — 8 directions (incl. diagonals)
 
     // Card source variant
     public const OPT_CARD_SOURCE = 101;
     public const OPT_CARD_SOURCE_CLASSIC = 1;
     public const OPT_CARD_SOURCE_RIVER = 2;
+    public const OPT_CARD_SOURCE_TEST = 3;
     public const RIVER_SIZE = 2;
 
     // Player colors mapping (player_color hex => game color)
@@ -130,8 +128,11 @@ class Game extends Table
 
         $this->reloadPlayersBasicInfos();
 
-        // Create the deck (test or full) — see TEST_CARD_DISTRIBUTION above.
-        $distribution = self::USE_TEST_DISTRIBUTION ? self::TEST_CARD_DISTRIBUTION : self::CARD_DISTRIBUTION;
+        // Create the deck — full distribution by default; test deck if the table option is set.
+        $sourceOpt = (int) $this->bga->tableOptions->get(self::OPT_CARD_SOURCE);
+        $distribution = ($sourceOpt === self::OPT_CARD_SOURCE_TEST)
+            ? self::TEST_CARD_DISTRIBUTION
+            : self::CARD_DISTRIBUTION;
         $cards = [];
         foreach ($distribution as $type => $nbr) {
             $cards[] = ['type' => $type, 'type_arg' => 0, 'nbr' => $nbr];
@@ -377,14 +378,22 @@ class Game extends Table
 
     public function getCollerPositions(string $cardColor): array
     {
+        // [H13] Adjacency follows the same direction option as Déplacer (4 or 8 directions)
+        $directions = $this->getMovementDirections();
         $targetColor = $this->getOpponentColor($cardColor);
-        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
+        // Primary targets: volants of the OPPOSITE color (livret p.6)
         $targets = $this->getObjectListFromDB(
-            'SELECT `row`, `col` FROM duelly_board WHERE ' .
-            "(piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$targetColor') " .
-            "OR piece_type = '" . self::PIECE_BLOCKER . "'",
+            'SELECT `row`, `col` FROM duelly_board ' .
+            "WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$targetColor'",
         );
+
+        // Fallback: if no volant of the opposite color exists, blockers become valid targets
+        if ($targets === []) {
+            $targets = $this->getObjectListFromDB(
+                "SELECT `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_BLOCKER . "'",
+            );
+        }
 
         $positions = [];
         $seen = [];
@@ -436,7 +445,7 @@ class Game extends Table
     {
         $opt = (int) $this->bga->tableOptions->get(self::OPT_MOVEMENT);
         $dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
-        if ($opt === self::OPT_MOVEMENT_EXTENDED) {
+        if ($opt === self::OPT_MOVEMENT_STANDARD) {
             return array_merge($dirs, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
         }
         return $dirs;

@@ -1,18 +1,19 @@
 {
     "100": {
-        "name": "Movement rules",
+        "name": "Movement and adjacency",
         "values": {
-            "1": { "name": "Classic (4 directions)", "tmdisplay": "Classic movement", "description": "Volants move orthogonally only (up, down, left, right)" },
-            "2": { "name": "Extended (8 directions)", "tmdisplay": "Extended movement", "description": "Volants move in all directions including diagonals" }
+            "2": { "name": "Standard (8 directions)", "tmdisplay": "Standard directions", "description": "Official rule — volants move and Coller adjacency include the 4 diagonals (8 directions total)" },
+            "1": { "name": "« + » variant (4 directions)", "tmdisplay": "Plus variant", "description": "Orthogonal only — volants move and Coller adjacency use up/down/left/right (cross/+ shape)" }
         },
         "default": 2
     },
     "101": {
         "name": "Card source",
         "values": {
+            "3": { "name": "Test (one of each card)", "tmdisplay": "Test deck", "description": "TEST ONLY — short deck with one card of each type, useful for quick tests and exercising every card mechanic" },
             "1": { "name": "Classic (deck only)", "tmdisplay": "Classic draw", "description": "Each turn, the top card of the deck is drawn automatically" },
             "2": { "name": "River (2 face-up + deck)", "tmdisplay": "River variant", "description": "Each turn, choose one of the 2 face-up cards or blindly pick the top of the deck" }
         },
-        "default": 1
+        "default": 3
     }
 }

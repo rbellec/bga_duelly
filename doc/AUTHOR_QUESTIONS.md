@@ -11,6 +11,28 @@ Pour chaque question, nous indiquons :
 
 ---
 
+## Message groupé à envoyer aux auteurs
+
+> Brouillon prêt à envoyer (en attente de retour). Une fois les réponses reçues, déplacer les questions vers la section CLOSED avec la date.
+
+Bonjour Sandrine et Lucas,
+
+Quelques dernières précisions de règle nous seraient utiles pour finaliser l'adaptation BGA :
+
+**1. Coller — repli sur un bloqueur, à quel moment exactement ?** *(Q14)*
+Le livret dit « à côté d'un Volant de l'autre couleur, ou d'un Bloqueur s'il n'y a pas encore de Volant ». Deux lectures possibles :
+- (a) Aucun volant **du tout** sur le plateau (lecture littérale) — ne s'applique qu'au tout premier coup de la partie.
+- (b) Aucun volant **de la couleur opposée** (lecture par contexte) — chaque fois que la cible primaire est introuvable.
+
+Nous avons retenu (b), plus jouable : sinon une carte Coller pour la couleur dominante peut devenir injouable jusqu'à ce que l'adversaire pose un volant. Pouvez-vous confirmer ?
+
+**2. Question annexe — vocabulaire** *(Q14)*
+Sur certaines cartes Coller, le bloqueur est désigné comme *manomètre*. Le terme officiel actuel est-il bien *bloqueur* ? Si oui, on conserve juste une note explicative pour les joueurs qui auraient l'ancienne édition.
+
+Merci pour votre temps !
+
+---
+
 ## Questions ouvertes (OPEN)
 
 ### Q1. [RULES-VISUAL] Position initiale des 3 bloqueurs
@@ -21,28 +43,6 @@ Pour chaque question, nous indiquons :
 **Réponse des auteurs (2025-04-15) :** "Il n'y a qu'une seule possibilité de position de départ avec 3 bloqueurs centraux, voir photo en pièce jointe."
 
 **En attente :** Analyse de la photo pour extraire les coordonnées exactes.
-
----
-
-### Q7. [RULES-AMBIGUOUS] Condition "3x2" — 5 ou 6 volants ?
-**Status :** OPEN — pas encore posée aux auteurs
-
-**Ce que dit la règle :** "aligner 5 volants... horizontal, vertical, diagonal ou bien en groupé : 3x2"
-
-**Le problème :** Un rectangle 3x2 contient 6 cases, pas 5. Les illustrations montrent un rectangle plein. Le "5" ne s'applique-t-il qu'aux lignes, le 3x2 étant une condition alternative à 6 volants ?
-
-**Notre hypothèse actuelle :** Rectangle plein de 6 volants.
-
----
-
-### Q13. [RULES-AMBIGUOUS] Déplacer — en diagonale aussi ?
-**Status :** OPEN — question posée aux auteurs
-
-**Ce que dit la règle :** "Déplacez d'un seul croisement dans le sens que vous souhaitez."
-
-**Le problème :** "Dans le sens que vous souhaitez" ne précise pas si le déplacement est limité aux 4 directions orthogonales (haut, bas, gauche, droite) ou s'il inclut aussi les 4 diagonales. Cela change le nombre de destinations possibles (4 vs 8) et impacte la stratégie.
-
-**Notre hypothèse actuelle :** Orthogonal uniquement (4 directions). **Impact si faux :** ajouter les 4 directions diagonales dans le calcul des déplacements.
 
 ---
 
@@ -126,6 +126,50 @@ Pour chaque question, nous indiquons :
 **Status :** CLOSED (2025-04-15) — N/A, Jokers supprimés
 
 **Réponse :** "On annule le Joker du jeu."
+
+---
+
+### Q13. [RULES-AMBIGUOUS] Déplacer — en diagonale aussi ?
+**Status :** CLOSED (2026-05-03) — règle officielle confirmée
+
+**Ce que dit la règle :** "Déplacez d'un seul croisement dans le sens que vous souhaitez."
+
+**Réponse :** la règle officielle est bien **8 directions** (diagonales incluses). Une variante « + » à 4 directions orthogonales est conservée comme option de table à la demande d'un joueur, mais elle n'est pas la règle officielle ; le défaut reste la règle standard à 8 directions.
+
+**Impact code :** `getMovementDirections()` retourne 8 directions par défaut ; l'option de table porte le nom « Standard (8 directions) » pour le défaut et « « + » variant (4 directions) » pour la variante. Cette même option régit aussi la notion d'adjacence pour les cartes Coller (cf. Q14).
+
+---
+
+### Q7. [RULES-AMBIGUOUS] Condition "3x2" — 5 ou 6 volants ?
+**Status :** CLOSED (2026-05-03) — confirmation auteurs
+
+**Ce que dit la règle :** "aligner 5 volants... horizontal, vertical, diagonal ou bien en groupé : 3x2"
+
+**Réponse :** la règle est claire : c'est soit une **ligne de 5** (horizontale, verticale ou diagonale), soit un **rectangle plein 2×3 ou 3×2** (6 volants, dans n'importe laquelle des deux orientations).
+
+**Impact code :** Aucun, l'implémentation (`Game.php::hasAnyWinningRectangle`) parcourt déjà les deux orientations 2×3 et 3×2 sur des rectangles pleins de 6 volants.
+
+---
+
+### Q14. [RULES-IMPLICIT / CARD-TEXT] Coller — condition de repli sur bloqueur, et nomenclature *manomètre*
+**Status :** ASSUMED (2026-05-03) — précision à confirmer par les auteurs
+
+**Ce que dit le livret (p.6) :** « Placez le Volant Rouge ou Bleu obligatoirement à côté d'un Volant de l'autre couleur, ou d'un Bloqueur s'il n'y a pas encore de Volant. »
+
+**Couleur cible — non ambigu :** le volant à poser va à côté d'un volant de **l'autre couleur** (livret + cartes). C'est bien ce que fait le code (`getOpponentColor`).
+
+**Repli sur bloqueur — interprétation à valider :** la formulation « s'il n'y a pas encore de Volant » est lisible de deux façons :
+- (a) Aucun volant **du tout** sur le plateau (lecture littérale) — ne s'applique qu'au tout premier coup de la partie.
+- (b) Aucun volant **de la couleur opposée** (lecture par contexte) — chaque fois que la cible primaire de la règle est introuvable. C'est l'interprétation **retenue dans le code**, plus jouable : sinon la carte Coller pour la couleur dominante deviendrait injouable jusqu'à ce que l'adversaire pose un volant.
+
+**Repli ultime (programmation) :** si aucun volant de la couleur opposée ET aucune case libre adjacente à un bloqueur, la carte se joue sur n'importe quelle case libre — évident pour les auteurs, à expliciter dans le code pour ne pas bloquer la partie.
+
+**Vocabulaire — *manomètre* vs *bloqueur* :** certaines anciennes cartes Coller utilisent *manomètre* à la place de *bloqueur*. Le livret n'utilise plus que *bloqueur*. À conserver comme note pour les joueurs / traducteurs.
+
+**Impact code :**
+- `Game.php::getCollerPositions` : cible volants de la couleur opposée ; repli sur bloqueurs uniquement si aucun volant opposé n'existe.
+- `PlaceColler::getArgs` : repli ultime sur toutes cases libres si la liste précédente est vide.
+- `RULES.md` : section Coller alignée sur le livret + notes sur le repli ultime et la nomenclature.
 
 ---
 

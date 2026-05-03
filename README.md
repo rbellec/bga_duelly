@@ -1,18 +1,27 @@
 # Duelly
 
-Adaptation pour [Board Game Arena](https://boardgamearena.com) du jeu de plateau **Duelly**, un duel asymétrique 2 joueurs sur grille 7×7.
+Adaptation pour [Board Game Arena](https://boardgamearena.com) du jeu de plateau **Duelly**, un duel 2 joueurs sur grille 7×7.
 
-> Deux robots, **Steam** (rouge) et **Punk** (bleu), s'affrontent en plaçant leurs volants et en manœuvrant les blockers. Le premier à aligner 5 volants de sa couleur l'emporte.
+> Deux robots, **Steam** (rouge) et **Punk** (bleu), s'affrontent en plaçant leurs volants et en manœuvrant les bloqueurs. Le premier à former une configuration gagnante avec ses volants l'emporte.
+
+## Conditions de victoire
+
+Le joueur remporte la partie dès qu'il réunit, avec ses propres volants, l'une des configurations suivantes :
+
+- **5 volants alignés** horizontalement, verticalement ou en diagonale
+- **Rectangle plein 2×3 ou 3×2** (6 volants, dans n'importe laquelle des deux orientations)
 
 ## Liens
 
-- **Jouer sur BGA** : *à venir* (lien BGA Studio en cours, version Alpha)
+- **Jouer sur BGA** : *à venir* (BGA Studio, version Alpha)
 - **Site officiel du jeu** : *à venir*
+- **Article — développement assisté par IA sur BGA** : *à venir*
+- **Skill Claude Code pour BGA** : <https://github.com/rbellec/claude-code-bga>
 
 ## Auteurs
 
-- **Création du jeu** : *(à compléter — auteurs originaux de Duelly)*
-- **Illustrations** : *(à compléter)*
+- **Création du jeu** : Sandrine Reverbel, Lucas Reverbel-Longhi
+- **Graphisme et illustrations** : Noémie Bezier
 - **Portage Board Game Arena** : Raphael Bellec
 
 ## À propos de ce dépôt
