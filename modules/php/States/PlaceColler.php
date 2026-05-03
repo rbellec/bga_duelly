@@ -14,7 +14,13 @@ class PlaceColler extends GameState
 {
     public function __construct(protected Game $game)
     {
-        parent::__construct($game, id: 25, type: StateType::ACTIVE_PLAYER);
+        parent::__construct(
+            $game,
+            id: 25,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} must stick a volant'),
+            descriptionMyTurn: clienttranslate('${you} must stick a volant adjacent to an opposite-colored volant'),
+        );
     }
 
     public function getArgs(): array

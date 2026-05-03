@@ -14,7 +14,13 @@ class PlaceVolant extends GameState
 {
     public function __construct(protected Game $game)
     {
-        parent::__construct($game, id: 20, type: StateType::ACTIVE_PLAYER);
+        parent::__construct(
+            $game,
+            id: 20,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} must place a volant'),
+            descriptionMyTurn: clienttranslate('${you} must place a volant'),
+        );
     }
 
     public function getArgs(): array
