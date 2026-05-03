@@ -37,7 +37,31 @@ Document destiné au portail de traduction BGA Studio. Chaque chaîne source (an
 
 ---
 
-## 3. Barre de statut & boutons (client JS — `_(…)`)
+## 3. Descriptions d'état (PHP — vue opposant + fallback joueur actif)
+
+Définies dans le constructeur de chaque `GameState ACTIVE_PLAYER`. La version `${actplayer}` s'affiche pour l'opposant ; la version `${you}` est un fallback côté joueur actif (immédiatement remplacée par le `setTitle` JS au chargement).
+
+> `${actplayer}` est remplacé par BGA par le nom du joueur actif. Conserver tel quel.
+
+| Source (EN) | Traduction (FR) |
+|---|---|
+| `${actplayer} must choose which card to play` | `${actplayer} doit choisir quelle carte jouer` |
+| `${actplayer} must choose a card` | `${actplayer} doit choisir une carte` |
+| `${actplayer} must place a volant` | `${actplayer} doit placer un volant` |
+| `${actplayer} must stick a volant` | `${actplayer} doit coller un volant` |
+| `${actplayer} must move a volant` | `${actplayer} doit déplacer un volant` |
+| `${actplayer} must steal a volant` | `${actplayer} doit voler un volant` |
+| `${actplayer} must move a blocker` | `${actplayer} doit déplacer un bloqueur` |
+| `${you} must place a volant` | `${you} doit placer un volant` |
+| `${you} must stick a volant adjacent to an opposite-colored volant` | `${you} doit coller un volant à côté d'un volant de couleur opposée` |
+| `${you} must move a volant` | `${you} doit déplacer un volant` |
+| `${you} must steal a volant` | `${you} doit voler un volant` |
+
+> Les autres `${you} must …` (choose which card, choose a card from river, move a blocker) sont déjà listés en section 4 — la version `descriptionMyTurn` PHP réutilise textuellement la même chaîne que le `setTitle` JS, donc la traduction est partagée (BGA dédoublonne automatiquement, économie pour le traducteur).
+
+---
+
+## 4. Barre de statut & boutons (client JS — `_(…)`)
 
 ### Choix de carte
 
@@ -102,7 +126,7 @@ Document destiné au portail de traduction BGA Studio. Chaque chaîne source (an
 
 ---
 
-## 4. Messages d'erreur (PHP `UserException`)
+## 5. Messages d'erreur (PHP `UserException`)
 
 Affichés en pop-up rouge si le joueur tente une action invalide.
 
@@ -119,12 +143,12 @@ Affichés en pop-up rouge si le joueur tente une action invalide.
 | `Invalid card source` | `Source de carte invalide` |
 | `Card is not in the river` | `La carte n'est pas dans la rivière` |
 | `Deck is empty` | `La pioche est vide` |
-| `No such saved card` | `Aucune carte gardée correspondante` |
+| `No such saved card` | `Carte gardée introuvable` |
 | `Invalid blocker` | `Bloqueur invalide` |
 
 ---
 
-## 5. Options de partie (`gameoptions.json`)
+## 6. Options de partie (`gameoptions.json`)
 
 ### Option 100 — « Movement and adjacency »
 
@@ -155,7 +179,7 @@ Affichés en pop-up rouge si le joueur tente une action invalide.
 
 ---
 
-## 6. Statistiques (`stats.json`)
+## 7. Statistiques (`stats.json`)
 
 | Source (EN) | Traduction (FR) |
 |---|---|
@@ -171,12 +195,36 @@ Affichés en pop-up rouge si le joueur tente une action invalide.
 
 ---
 
-## Procédure de chargement sur BGA Studio
+## Procédure de chargement
 
-1. Déployer le code (`make deploy`) — BGA extrait automatiquement les chaînes wrappées dans `_()`, `clienttranslate()` et les fichiers JSON config.
-2. Aller sur la page « Translation » du jeu dans BGA Studio.
-3. Sélectionner la langue **français**.
-4. Pour chaque chaîne extraite, copier la traduction depuis ce document.
-5. Sauvegarder. La version française sera servie aux joueurs avec locale FR.
+### Où vivent les traductions
 
-> Le code source reste en anglais (convention BGA). Les traductions vivent dans le portail BGA, pas dans le repo.
+Les traductions BGA **ne sont pas stockées dans le repo**. Elles vivent sur le **Translation Center** : https://en.boardgamearena.com/translationhq
+
+Le code source reste en anglais (convention BGA). Quand un joueur joue avec la locale FR, BGA récupère les traductions depuis le Translation Center à la volée.
+
+### Cycle de vie
+
+| Phase | Visibilité des chaînes au Translation Center | Action possible |
+|---|---|---|
+| **Alpha** (avant license/passage en bêta) | Pas exposées au public | Demander aux admins BGA d'ouvrir l'accès via le Discord BGA Developers |
+| **Beta** | Exposées automatiquement à toute la communauté | Saisir / valider les traductions FR |
+| **Production** | Servies au runtime selon la locale du joueur | — |
+
+### En pratique pour Duelly
+
+1. **Maintenant (alpha bloquée par licence)** : ce document fige la terminologie FR. Rien à faire côté Translation Center tant que l'accès n'est pas ouvert.
+2. **Vérifier que rien n'est oublié** : dans la Studio Control Panel du jeu, cliquer sur **« Display dummy translation »**. Cet outil de debug remplace chaque chaîne wrappée par un marqueur factice — toute chaîne user-facing qui reste en anglais brut est un bug à corriger côté code (oubli de `_()` ou `clienttranslate()`).
+3. **Quand l'accès s'ouvre** (alpha autorisée par admin OU passage en bêta) :
+   - Aller sur https://en.boardgamearena.com/translationhq
+   - Sélectionner Duelly + langue **français**
+   - Pour chaque chaîne, retrouver la traduction dans ce document (`Ctrl+F` sur la chaîne source)
+   - Coller, sauvegarder
+4. **Tester en jeu** : préférences BGA → langue **Français** → lancer une partie de test depuis Studio.
+
+### Ouvrir l'accès en alpha (workaround)
+
+Sur le Discord BGA Developers, message type :
+> *Hi! I'd like to enable translations for my alpha game `duelly` so I can pre-fill French before going beta. The strings are ready and documented internally. Could an admin open access? Thanks!*
+
+C'est routinier — les admins acceptent généralement.
