@@ -172,16 +172,17 @@
     border: 2px solid #b0a090;
 }
 
-/* Saved card sits a bit further to the right; an invisible spacer on the left
-   mirrors it so the (deck + current) group stays geometrically centered. */
+/* Saved card is offset by a full card-width (140px) from the active card; an
+   invisible spacer on the left mirrors it so the (deck + current) group stays
+   geometrically centered. Gap of 20px is included in the total separation. */
 #duelly-saved-card-slot {
-    margin-left: 30px;
+    margin-left: 120px;
 }
 
 #duelly-card-area-spacer {
     width: 140px;
     flex-shrink: 0;
-    margin-right: 30px;
+    margin-right: 120px;
 }
 
 /* Card clickable during ChooseCard — works alongside status-bar buttons */
