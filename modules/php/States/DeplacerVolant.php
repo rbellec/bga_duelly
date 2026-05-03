@@ -86,13 +86,8 @@ class DeplacerVolant extends GameState
             'card' => $card,
         ]);
 
-        // No blocker action after Déplacer
-        // Check win [H11]
-        $winner = $this->game->checkWin();
-        if ($winner !== null) {
-            $winnerId = $this->game->getPlayerIdByGameColor($winner);
-            $this->game->bga->playerScore->set($winnerId, 1);
-            return EndScore::class;
+        if ($end = $this->game->resolveWinIfAny()) {
+            return $end;
         }
 
         return NextPlayer::class;
@@ -104,47 +99,12 @@ class DeplacerVolant extends GameState
     #[PossibleAction]
     public function actFallbackPlace(int $row, int $col): string
     {
-        $playerId = (int) $this->game->getActivePlayerId();
-        $card = $this->game->bga->globals->get('current_card');
-        $cardColor = $this->game->getCardColor($card['type']);
-
-        if (!$this->game->isPositionFree($row, $col)) {
-            throw new UserException(clienttranslate('Position is occupied'));
-        }
-
-        $volantId = $this->game->placeVolant($row, $col, $cardColor);
-
-        $this->game->cards->moveCard((int) $card['id'], 'discard');
-        $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
-        $this->game->bga->playerStats->inc('fallback_placements', 1, $playerId);
-
-        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color_label} volant (no move possible)'), [
-            'i18n' => ['color_label'],
-            'player_id' => $playerId,
-            'player_name' => $this->game->getPlayerNameById($playerId),
-            'volant_id' => $volantId,
-            'color' => $cardColor,
-            'color_label' => $cardColor === Game::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
-            'row' => $row,
-            'col' => $col,
-            'card' => $card,
-        ]);
-
-        $winner = $this->game->checkWin();
-        if ($winner !== null) {
-            $winnerId = $this->game->getPlayerIdByGameColor($winner);
-            $this->game->bga->playerScore->set($winnerId, 1);
-            return EndScore::class;
-        }
-
-        // Blocker action if placed opponent's color
-        $playerColor = $this->game->getPlayerGameColor($playerId);
-        if ($cardColor !== $playerColor && $this->game->getAvailableBlockers() !== []) {
-            $this->game->bga->globals->set('needs_blocker_action', true);
-            return MoveBlocker::class;
-        }
-
-        return NextPlayer::class;
+        return $this->game->performFallbackPlacement(
+            (int) $this->game->getActivePlayerId(),
+            $row,
+            $col,
+            clienttranslate('${player_name} places a ${color_label} volant (no move possible)'),
+        );
     }
 
     public function zombie(int $playerId): string
