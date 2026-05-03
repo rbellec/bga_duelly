@@ -11,8 +11,7 @@
         "name": "Card source",
         "values": {
             "3": { "name": "Test (one of each card)", "tmdisplay": "Test deck", "description": "TEST ONLY — short deck with one card of each type, useful for quick tests and exercising every card mechanic" },
-            "1": { "name": "Classic (deck only)", "tmdisplay": "Classic draw", "description": "Each turn, the top card of the deck is drawn automatically" },
-            "2": { "name": "River (2 face-up + deck)", "tmdisplay": "River variant", "description": "Each turn, choose one of the 2 face-up cards or blindly pick the top of the deck" }
+            "1": { "name": "Classic (deck only)", "tmdisplay": "Classic draw", "description": "Each turn, the top card of the deck is drawn automatically" }
         },
         "default": 3
     }
