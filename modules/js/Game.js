@@ -254,6 +254,12 @@ class MoveBlockerState {
 // Main Game class
 // ═══════════════════════════════════════════════════
 
+const ANIM_PIECE_MOVE_MS = 380;
+const ANIM_PIECE_DESTROY_MS = 320;
+const ANIM_BLOCKER_FADE_MS = 280;
+const ANIM_CARD_DRAW_SLIDE_MS = 380;
+const ANIM_CARD_DRAW_REVEAL_MS = 160;
+
 export class Game {
     constructor(bga) {
         this.bga = bga;
@@ -706,13 +712,121 @@ export class Game {
         }
     }
 
+    // ─── Animation helpers ───
+
+    animationsEnabled() {
+        try {
+            return this.bga.gameui.bgaAnimationsActive();
+        } catch (e) {
+            return true;
+        }
+    }
+
+    // FLIP translation: reparent piece to toCell, snap visually back to fromCell
+    // via a transform, then animate the transform to zero. Keeps the percentage-
+    // based positioning intact (no inline pixel top/left lingers after).
+    animateMoveBetweenCells(pieceEl, fromCell, toCell, duration = ANIM_PIECE_MOVE_MS) {
+        if (!pieceEl || !fromCell || !toCell) return Promise.resolve();
+        if (!this.animationsEnabled()) {
+            if (pieceEl.parentElement !== toCell) toCell.appendChild(pieceEl);
+            return Promise.resolve();
+        }
+        const fromRect = fromCell.getBoundingClientRect();
+        if (pieceEl.parentElement !== toCell) toCell.appendChild(pieceEl);
+        const toRect = toCell.getBoundingClientRect();
+        const dx = fromRect.left - toRect.left;
+        const dy = fromRect.top - toRect.top;
+        pieceEl.style.transition = 'none';
+        pieceEl.style.transform = `translate(${dx}px, ${dy}px)`;
+        pieceEl.style.zIndex = '5';
+        void pieceEl.offsetWidth;
+        pieceEl.style.transition = `transform ${duration}ms cubic-bezier(.45,.05,.55,.95)`;
+        pieceEl.style.transform = 'translate(0, 0)';
+        return new Promise(resolve => setTimeout(() => {
+            pieceEl.style.transition = '';
+            pieceEl.style.transform = '';
+            pieceEl.style.zIndex = '';
+            resolve();
+        }, duration + 30));
+    }
+
+    animateDestroy(pieceEl, duration = ANIM_PIECE_DESTROY_MS) {
+        if (!pieceEl) return Promise.resolve();
+        this.detachTooltip(pieceEl);
+        if (!this.animationsEnabled()) {
+            pieceEl.remove();
+            return Promise.resolve();
+        }
+        pieceEl.classList.add('duelly-anim-destroy');
+        return new Promise(resolve => setTimeout(() => {
+            pieceEl.remove();
+            resolve();
+        }, duration));
+    }
+
+    // Cross-fade an overlay child showing the OLD image while the base swaps
+    // class to the new color. Overlay is a child of the blocker so it follows
+    // automatically if the blocker is reparented (slide) at the same time.
+    animateBlockerColorSwap(blockerEl, newColor, duration = ANIM_BLOCKER_FADE_MS) {
+        if (!blockerEl) return Promise.resolve();
+        const oldColor = blockerEl.classList.contains('duelly-blocker-dark') ? 'dark' : 'light';
+        if (oldColor === newColor) return Promise.resolve();
+        if (!this.animationsEnabled()) {
+            blockerEl.classList.remove(`duelly-blocker-${oldColor}`);
+            blockerEl.classList.add(`duelly-blocker-${newColor}`);
+            return Promise.resolve();
+        }
+        const overlay = document.createElement('div');
+        overlay.className = `duelly-blocker-fade-overlay duelly-blocker-${oldColor}`;
+        blockerEl.appendChild(overlay);
+        blockerEl.classList.remove(`duelly-blocker-${oldColor}`);
+        blockerEl.classList.add(`duelly-blocker-${newColor}`);
+        void overlay.offsetWidth;
+        overlay.style.transition = `opacity ${duration}ms ease-out`;
+        overlay.style.opacity = '0';
+        return new Promise(resolve => setTimeout(() => {
+            overlay.remove();
+            resolve();
+        }, duration + 30));
+    }
+
+    animateCardDraw(card) {
+        const deckEl = document.getElementById('duelly-deck');
+        const slotEl = document.getElementById('duelly-current-card');
+        if (!this.animationsEnabled() || !deckEl || !slotEl) {
+            this.showCurrentCard(card);
+            return Promise.resolve();
+        }
+        const deckRect = deckEl.getBoundingClientRect();
+        const slotRect = slotEl.getBoundingClientRect();
+        const flyer = document.createElement('div');
+        flyer.className = 'duelly-card-flyer';
+        flyer.style.left = `${deckRect.left}px`;
+        flyer.style.top = `${deckRect.top}px`;
+        flyer.style.width = `${deckRect.width}px`;
+        flyer.style.height = `${deckRect.height}px`;
+        document.body.appendChild(flyer);
+        void flyer.offsetWidth;
+        flyer.style.transition = `transform ${ANIM_CARD_DRAW_SLIDE_MS}ms cubic-bezier(.4,.1,.3,1)`;
+        flyer.style.transform = `translate(${slotRect.left - deckRect.left}px, ${slotRect.top - deckRect.top}px)`;
+        return new Promise(resolve => setTimeout(() => {
+            this.showCurrentCard(card);
+            flyer.style.transition = `opacity ${ANIM_CARD_DRAW_REVEAL_MS}ms ease-out`;
+            flyer.style.opacity = '0';
+            setTimeout(() => {
+                flyer.remove();
+                resolve();
+            }, ANIM_CARD_DRAW_REVEAL_MS + 20);
+        }, ANIM_CARD_DRAW_SLIDE_MS + 20));
+    }
+
     // ─── Notifications ───
 
     async notif_cardDrawn(args) {
-        this.showCurrentCard(args.card);
         const deckCount = document.getElementById('duelly-deck-count');
         if (deckCount) deckCount.textContent = `${args.deckCount} ${_('remaining')}`;
         if (args.river) this.renderRiver(args.river);
+        await this.animateCardDraw(args.card);
     }
 
     async notif_currentCardCleared(args) {
@@ -749,18 +863,12 @@ export class Game {
         const toRow = parseInt(args.toRow, 10);
         const toCol = parseInt(args.toCol, 10);
 
-        const oldCell = document.getElementById(`duelly-cell-${fromRow}-${fromCol}`);
-        const pieceEl = oldCell?.querySelector('.duelly-piece');
-        if (pieceEl) pieceEl.remove();
+        const fromCell = document.getElementById(`duelly-cell-${fromRow}-${fromCol}`);
+        const toCell = document.getElementById(`duelly-cell-${toRow}-${toCol}`);
+        const pieceEl = fromCell?.querySelector('.duelly-piece');
+        if (!pieceEl || !toCell) return;
 
-        const piece = {
-            id: args.volant_id,
-            row: toRow,
-            col: toCol,
-            piece_type: 'volant',
-            piece_color: args.color,
-        };
-        this.placePieceOnBoard(piece);
+        await this.animateMoveBetweenCells(pieceEl, fromCell, toCell);
     }
 
     async notif_volantStolen(args) {
@@ -768,7 +876,7 @@ export class Game {
         const col = parseInt(args.col, 10);
         const cell = document.getElementById(`duelly-cell-${row}-${col}`);
         const pieceEl = cell?.querySelector('.duelly-piece');
-        if (pieceEl) pieceEl.remove();
+        await this.animateDestroy(pieceEl);
     }
 
     async notif_blockerMoved(args) {
@@ -778,31 +886,29 @@ export class Game {
         const toCol = parseInt(args.toCol, 10);
         const revertedIds = (args.revertedIds || []).map(id => parseInt(id, 10));
 
-        // Turn reverted blockers back to light [H4]
+        const fromCell = document.getElementById(`duelly-cell-${fromRow}-${fromCol}`);
+        const toCell = document.getElementById(`duelly-cell-${toRow}-${toCol}`);
+        const blockerEl = fromCell?.querySelector('.duelly-blocker');
+        if (!blockerEl || !toCell) return;
+
+        const animations = [];
+
+        // Turn reverted blockers back to light [H4] — runs in parallel with the move.
         // Steady state: 1 ID (the previous dark). Opening transition (3rd move): up to 2 IDs.
         for (const id of revertedIds) {
             const prevEl = document.getElementById(`duelly-blocker-${id}`);
             if (prevEl) {
-                prevEl.classList.remove('duelly-blocker-dark');
-                prevEl.classList.add('duelly-blocker-light');
+                animations.push(this.animateBlockerColorSwap(prevEl, 'light'));
                 this.attachTooltip(prevEl, this.getPieceTooltip({ piece_type: 'blocker', piece_color: 'light' }));
             }
         }
 
-        // Remove moved blocker from old position
-        const oldCell = document.getElementById(`duelly-cell-${fromRow}-${fromCol}`);
-        const blockerEl = oldCell?.querySelector('.duelly-blocker');
-        if (blockerEl) blockerEl.remove();
+        // Cross-fade the moved blocker to dark while it slides to its new cell.
+        animations.push(this.animateBlockerColorSwap(blockerEl, 'dark'));
+        animations.push(this.animateMoveBetweenCells(blockerEl, fromCell, toCell));
+        this.attachTooltip(blockerEl, this.getPieceTooltip({ piece_type: 'blocker', piece_color: 'dark' }));
 
-        // Place at new position as dark
-        const piece = {
-            id: args.blocker_id,
-            row: toRow,
-            col: toCol,
-            piece_type: 'blocker',
-            piece_color: 'dark',
-        };
-        this.placePieceOnBoard(piece);
+        await Promise.all(animations);
     }
 
     async notif_piocherExtra(args) {
