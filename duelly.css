@@ -105,7 +105,6 @@
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
-    transition: all 0.3s ease;
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
@@ -136,6 +135,30 @@
 @keyframes duelly-pulse {
     0%, 100% { box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.4); }
     50% { box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.8); }
+}
+
+/* ─── Animations: piece destroy (Voler) ─── */
+
+.duelly-anim-destroy {
+    animation: duelly-destroy 320ms ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes duelly-destroy {
+    0%   { transform: scale(1)    rotate(0);   opacity: 1; }
+    100% { transform: scale(0.25) rotate(25deg); opacity: 0; }
+}
+
+/* ─── Animations: blocker dark/light cross-fade ─── */
+/* Overlay is a CHILD of the blocker so it follows reparenting (slide) for free. */
+.duelly-blocker-fade-overlay {
+    position: absolute;
+    inset: 0;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 1;
 }
 
 /* ─── Card area ─── */
@@ -216,6 +239,21 @@
 .duelly-card-clickable:hover {
     transform: translateY(-3px);
     box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.9), 0 5px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Card draw animation: a temporary card-back element flies from the deck to
+   the current-card slot, then fades out as showCurrentCard reveals the face. */
+.duelly-card-flyer {
+    position: fixed;
+    background-image: url('img/card_back.webp');
+    background-size: cover;
+    background-position: center;
+    border: 2px solid #2a1f14;
+    border-radius: 8px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    z-index: 100;
+    pointer-events: none;
+    transform: translate(0, 0);
 }
 
 /* Card artwork */
