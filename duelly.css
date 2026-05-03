@@ -55,24 +55,43 @@
 
 /* ─── Selectable cells (highlighted for placement) ─── */
 
+/* Cyan "steam glow" with a brightness pulse — chosen for high contrast vs the
+   warm brass artwork and to stay distinct from saturated red/blue volants. */
 .duelly-cell.duelly-selectable {
-    background: rgba(255, 215, 0, 0.25);
+    background: rgba(180, 230, 255, 0.18);
     cursor: pointer;
-    box-shadow: inset 0 0 0 2px rgba(255, 215, 0, 0.7);
+    box-shadow:
+        inset 0 0 0 2px rgba(120, 220, 255, 0.85),
+        inset 0 0 12px rgba(180, 230, 255, 0.4);
+    animation: duelly-cell-pulse 1.6s ease-in-out infinite;
 }
 
 .duelly-cell.duelly-selectable:hover {
-    background: rgba(255, 215, 0, 0.45);
+    background: rgba(180, 230, 255, 0.35);
+    box-shadow:
+        inset 0 0 0 3px rgba(160, 240, 255, 1),
+        inset 0 0 18px rgba(180, 240, 255, 0.7);
 }
 
+@keyframes duelly-cell-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.35); }
+}
+
+/* Move destinations: saturated emerald, distinct from the cyan selectable. */
 .duelly-cell.duelly-destination {
-    background: rgba(0, 200, 100, 0.25);
+    background: rgba(80, 230, 130, 0.22);
     cursor: pointer;
-    box-shadow: inset 0 0 0 2px rgba(0, 200, 100, 0.7);
+    box-shadow:
+        inset 0 0 0 2px rgba(50, 220, 100, 0.9),
+        inset 0 0 10px rgba(80, 230, 130, 0.4);
 }
 
 .duelly-cell.duelly-destination:hover {
-    background: rgba(0, 200, 100, 0.45);
+    background: rgba(80, 230, 130, 0.4);
+    box-shadow:
+        inset 0 0 0 3px rgba(50, 230, 110, 1),
+        inset 0 0 16px rgba(80, 240, 140, 0.7);
 }
 
 /* ─── Pieces ─── */
