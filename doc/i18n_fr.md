@@ -106,6 +106,33 @@ Définies dans le constructeur de chaque `GameState ACTIVE_PLAYER`. La version `
 |---|---|
 | `remaining` | `restantes` |
 
+### Tooltips des cartes (survol)
+
+| Source (EN) | Traduction (FR) |
+|---|---|
+| `Place a red volant on any free intersection.` | `Placez un volant rouge sur une intersection libre.` |
+| `Place a blue volant on any free intersection.` | `Placez un volant bleu sur une intersection libre.` |
+| `Choose a color, then place a volant of that color on any free intersection.` | `Choisissez une couleur, puis placez un volant de cette couleur sur une intersection libre.` |
+| `Place a red volant adjacent to an opposite-colored volant (or to a blocker if none exist).` | `Placez un volant rouge à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe).` |
+| `Place a blue volant adjacent to an opposite-colored volant (or to a blocker if none exist).` | `Placez un volant bleu à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe).` |
+| `Move one of your red volants by one intersection in any direction. No blocker action follows.` | `Déplacez l'un de vos volants rouges d'une intersection dans n'importe quelle direction. Pas d'action de bloqueur ensuite.` |
+| `Move one of your blue volants by one intersection in any direction. No blocker action follows.` | `Déplacez l'un de vos volants bleus d'une intersection dans n'importe quelle direction. Pas d'action de bloqueur ensuite.` |
+| `Place a red volant on any free intersection, then secretly draw an extra card to keep for next turn.` | `Placez un volant rouge sur une intersection libre, puis piochez secrètement une carte supplémentaire à garder pour le tour suivant.` |
+| `Place a blue volant on any free intersection, then secretly draw an extra card to keep for next turn.` | `Placez un volant bleu sur une intersection libre, puis piochez secrètement une carte supplémentaire à garder pour le tour suivant.` |
+| `Remove any red volant from the grid. No blocker action follows.` | `Retirez n'importe quel volant rouge de la grille. Pas d'action de bloqueur ensuite.` |
+| `Remove any blue volant from the grid. No blocker action follows.` | `Retirez n'importe quel volant bleu de la grille. Pas d'action de bloqueur ensuite.` |
+
+### Tooltips des pièces sur le plateau
+
+| Source (EN) | Traduction (FR) |
+|---|---|
+| `Red volant` | `Volant rouge` |
+| `Blue volant` | `Volant bleu` |
+| `Active blocker` | `Bloqueur actif` |
+| `Inactive blocker (cannot move this turn)` | `Bloqueur inactif (ne peut pas être déplacé ce tour)` |
+
+> Note sur la cohérence terminologique : les étiquettes de cartes utilisent `Red Volant` (V majuscule), les tooltips de pièces utilisent `Red volant` (v minuscule) — BGA les considère comme 2 chaînes distinctes. Les deux se traduisent en `Volant rouge` en français.
+
 ### Étiquettes des cartes
 
 > Note : « Coller », « Déplacer », « Piocher », « Voler » sont les noms des actions du jeu — déjà en français dans la version source. Ils restent identiques en FR. « Volant » désigne la pièce posée sur le plateau (vocabulaire du jeu — non traduit).
