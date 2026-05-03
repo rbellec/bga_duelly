@@ -615,6 +615,7 @@ export class Game {
             el.classList.remove('duelly-selectable-piece');
             el.onclick = null;
         });
+        document.querySelectorAll('.duelly-selected').forEach(el => el.classList.remove('duelly-selected'));
     }
 
     // ─── Click handlers ───
