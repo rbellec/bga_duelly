@@ -133,14 +133,26 @@
     width: 100px;
     height: 140px;
     border-radius: 8px;
+    box-sizing: border-box;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.duelly-card-slot {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    font-size: 12px;
+    gap: 4px;
+}
+
+.duelly-card-label {
+    font-size: 11px;
     font-weight: bold;
     text-align: center;
-    padding: 8px;
-    box-sizing: border-box;
+    max-width: 100px;
+    color: #3d2e1f;
+    line-height: 1.2;
 }
 
 #duelly-river {
@@ -149,42 +161,25 @@
 }
 
 #duelly-deck {
-    background: linear-gradient(135deg, #4a3728, #3d2e1f);
+    background-image: url('img/card_back.webp');
     border: 2px solid #2a1f14;
-    color: #c0a080;
-    font-size: 24px;
 }
 
 #duelly-current-card {
-    background: #e0d5c5;
+    background-color: #e0d5c5;
     border: 2px solid #b0a090;
-    color: #3d2e1f;
 }
 
-/* Card type colors */
-.duelly-card-volant_red,
-.duelly-card-coller_red,
-.duelly-card-deplacer_red,
-.duelly-card-piocher_red,
-.duelly-card-voler_red {
-    background: linear-gradient(135deg, #ffcccc, #ffaaaa);
-    border-color: #dc3545;
-    color: #8b0000;
-}
-
-.duelly-card-volant_blue,
-.duelly-card-coller_blue,
-.duelly-card-deplacer_blue,
-.duelly-card-piocher_blue,
-.duelly-card-voler_blue {
-    background: linear-gradient(135deg, #cce0ff, #aaccff);
-    border-color: #2b7de9;
-    color: #00008b;
-}
-
-.duelly-card-volant_black {
-    background: linear-gradient(135deg, #888, #555);
-    border-color: #333;
-    color: #fff;
-}
+/* Card artwork */
+.duelly-card-volant_red    { background-image: url('img/card_volant_red.webp'); }
+.duelly-card-volant_blue   { background-image: url('img/card_volant_blue.webp'); }
+.duelly-card-coller_red    { background-image: url('img/card_coller_red.webp'); }
+.duelly-card-coller_blue   { background-image: url('img/card_coller_blue.webp'); }
+.duelly-card-deplacer_red  { background-image: url('img/card_deplacer_red.webp'); }
+.duelly-card-deplacer_blue { background-image: url('img/card_deplacer_blue.webp'); }
+.duelly-card-piocher_red   { background-image: url('img/card_piocher_red.webp'); }
+.duelly-card-piocher_blue  { background-image: url('img/card_piocher_blue.webp'); }
+.duelly-card-voler_red     { background-image: url('img/card_voler_red.webp'); }
+.duelly-card-voler_blue    { background-image: url('img/card_voler_blue.webp'); }
+.duelly-card-volant_black  { background-image: url('img/card_volant_black.webp'); }
 

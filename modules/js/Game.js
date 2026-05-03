@@ -257,11 +257,15 @@ export class Game {
                 <div id="duelly-board"></div>
             </div>
             <div id="duelly-card-area">
-                <div id="duelly-deck">
-                    <span id="duelly-deck-count">${gamedatas.deckCount}</span>
+                <div class="duelly-card-slot">
+                    <div id="duelly-deck"></div>
+                    <div id="duelly-deck-count" class="duelly-card-label">${gamedatas.deckCount}</div>
                 </div>
                 ${gamedatas.riverMode ? '<div id="duelly-river"></div>' : ''}
-                <div id="duelly-current-card"></div>
+                <div class="duelly-card-slot">
+                    <div id="duelly-current-card"></div>
+                    <div id="duelly-current-card-label" class="duelly-card-label"></div>
+                </div>
             </div>
         `);
 
@@ -351,14 +355,16 @@ export class Game {
         const area = document.getElementById('duelly-current-card');
         if (!area) return;
         area.className = `duelly-card duelly-card-${card.type}`;
-        area.textContent = this.getCardLabel(card.type);
+        const label = document.getElementById('duelly-current-card-label');
+        if (label) label.textContent = this.getCardLabel(card.type);
     }
 
     clearCurrentCard() {
         const area = document.getElementById('duelly-current-card');
         if (!area) return;
         area.className = '';
-        area.textContent = '';
+        const label = document.getElementById('duelly-current-card-label');
+        if (label) label.textContent = '';
     }
 
     renderRiver(river) {
@@ -366,11 +372,20 @@ export class Game {
         if (!area) return;
         area.innerHTML = '';
         river.forEach(card => {
+            const slot = document.createElement('div');
+            slot.className = 'duelly-card-slot';
+
             const el = document.createElement('div');
             el.className = `duelly-card duelly-card-${card.type} duelly-river-card`;
             el.dataset.cardId = card.id;
-            el.textContent = this.getCardLabel(card.type);
-            area.appendChild(el);
+
+            const label = document.createElement('div');
+            label.className = 'duelly-card-label';
+            label.textContent = this.getCardLabel(card.type);
+
+            slot.appendChild(el);
+            slot.appendChild(label);
+            area.appendChild(slot);
         });
     }
 
