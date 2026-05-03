@@ -81,8 +81,8 @@ class Game extends Table
 
     // Game options [H13]
     public const OPT_MOVEMENT = 100;
-    public const OPT_MOVEMENT_CLASSIC = 1;    // 4 directions (orthogonal)
-    public const OPT_MOVEMENT_EXTENDED = 2;   // 8 directions (+ diagonals)
+    public const OPT_MOVEMENT_PLUS = 1;       // « + » variant — 4 directions (orthogonal only)
+    public const OPT_MOVEMENT_STANDARD = 2;   // Official rule — 8 directions (incl. diagonals)
 
     // Card source variant
     public const OPT_CARD_SOURCE = 101;
@@ -444,7 +444,7 @@ class Game extends Table
     {
         $opt = (int) $this->bga->tableOptions->get(self::OPT_MOVEMENT);
         $dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
-        if ($opt === self::OPT_MOVEMENT_EXTENDED) {
+        if ($opt === self::OPT_MOVEMENT_STANDARD) {
             return array_merge($dirs, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
         }
         return $dirs;

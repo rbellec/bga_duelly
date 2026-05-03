@@ -19,17 +19,14 @@ Bonjour Sandrine et Lucas,
 
 Quelques dernières précisions de règle nous seraient utiles pour finaliser l'adaptation BGA :
 
-**1. Déplacer — diagonales autorisées ?** *(Q13)*
-La règle dit « d'un seul croisement dans le sens que vous souhaitez ». Cela inclut-il les 4 diagonales (8 directions au total) ou est-ce limité aux 4 directions orthogonales ? Hypothèse actuelle : 8 directions par défaut, avec une option « Classic » à 4 directions également disponible. La même option régit la notion d'« à côté » pour les cartes Coller.
-
-**2. Coller — repli sur un bloqueur, à quel moment exactement ?** *(Q14)*
+**1. Coller — repli sur un bloqueur, à quel moment exactement ?** *(Q14)*
 Le livret dit « à côté d'un Volant de l'autre couleur, ou d'un Bloqueur s'il n'y a pas encore de Volant ». Deux lectures possibles :
 - (a) Aucun volant **du tout** sur le plateau (lecture littérale) — ne s'applique qu'au tout premier coup de la partie.
 - (b) Aucun volant **de la couleur opposée** (lecture par contexte) — chaque fois que la cible primaire est introuvable.
 
 Nous avons retenu (b), plus jouable : sinon une carte Coller pour la couleur dominante peut devenir injouable jusqu'à ce que l'adversaire pose un volant. Pouvez-vous confirmer ?
 
-**3. Question annexe — vocabulaire** *(Q14)*
+**2. Question annexe — vocabulaire** *(Q14)*
 Sur certaines cartes Coller, le bloqueur est désigné comme *manomètre*. Le terme officiel actuel est-il bien *bloqueur* ? Si oui, on conserve juste une note explicative pour les joueurs qui auraient l'ancienne édition.
 
 Merci pour votre temps !
@@ -46,17 +43,6 @@ Merci pour votre temps !
 **Réponse des auteurs (2025-04-15) :** "Il n'y a qu'une seule possibilité de position de départ avec 3 bloqueurs centraux, voir photo en pièce jointe."
 
 **En attente :** Analyse de la photo pour extraire les coordonnées exactes.
-
----
-
-### Q13. [RULES-AMBIGUOUS] Déplacer — en diagonale aussi ?
-**Status :** OPEN — question posée aux auteurs
-
-**Ce que dit la règle :** "Déplacez d'un seul croisement dans le sens que vous souhaitez."
-
-**Le problème :** "Dans le sens que vous souhaitez" ne précise pas si le déplacement est limité aux 4 directions orthogonales (haut, bas, gauche, droite) ou s'il inclut aussi les 4 diagonales. Cela change le nombre de destinations possibles (4 vs 8) et impacte la stratégie.
-
-**Notre hypothèse actuelle :** Orthogonal uniquement (4 directions). **Impact si faux :** ajouter les 4 directions diagonales dans le calcul des déplacements.
 
 ---
 
@@ -140,6 +126,17 @@ Merci pour votre temps !
 **Status :** CLOSED (2025-04-15) — N/A, Jokers supprimés
 
 **Réponse :** "On annule le Joker du jeu."
+
+---
+
+### Q13. [RULES-AMBIGUOUS] Déplacer — en diagonale aussi ?
+**Status :** CLOSED (2026-05-03) — règle officielle confirmée
+
+**Ce que dit la règle :** "Déplacez d'un seul croisement dans le sens que vous souhaitez."
+
+**Réponse :** la règle officielle est bien **8 directions** (diagonales incluses). Une variante « + » à 4 directions orthogonales est conservée comme option de table à la demande d'un joueur, mais elle n'est pas la règle officielle ; le défaut reste la règle standard à 8 directions.
+
+**Impact code :** `getMovementDirections()` retourne 8 directions par défaut ; l'option de table porte le nom « Standard (8 directions) » pour le défaut et « « + » variant (4 directions) » pour la variante. Cette même option régit aussi la notion d'adjacence pour les cartes Coller (cf. Q14).
 
 ---
 
