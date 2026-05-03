@@ -19,7 +19,10 @@ $gameinfos = [
     'slow_additional_time' => 50,
 
     'tie_breaker_description' => '',
-    'losers_not_ranked' => true,
+    // 2-player game: keep score-based ranking (winner=1, loser=0). BGA's
+    // doc warns against losers_not_ranked=true in 2p games — it triggered
+    // the LB_GAME_RESULT placeholder in the post-game stats panel.
+    'losers_not_ranked' => false,
     'solo_mode_ranked' => false,
     'is_coop' => 0,
     'language_dependency' => false,
