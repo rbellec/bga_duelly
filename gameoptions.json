@@ -5,7 +5,7 @@
             "1": { "name": "Classic (4 directions)", "tmdisplay": "Classic movement", "description": "Volants move orthogonally only (up, down, left, right)" },
             "2": { "name": "Extended (8 directions)", "tmdisplay": "Extended movement", "description": "Volants move in all directions including diagonals" }
         },
-        "default": 1
+        "default": 2
     },
     "101": {
         "name": "Card source",
