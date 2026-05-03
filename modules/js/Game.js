@@ -21,18 +21,45 @@ class ChooseCardState {
         const drawnCard = args.drawnCard;
         const savedCard = args.savedCard;
 
+        const chooseDrawn = () => this.bga.actions.performAction('actChooseCard', { card_id: parseInt(drawnCard.id, 10) });
+        const chooseSaved = () => this.bga.actions.performAction('actChooseCard', { card_id: parseInt(savedCard.id, 10) });
+
+        // Status-bar buttons (kept for players who prefer button input)
         this.bga.statusBar.addActionButton(
             this.game.getCardLabel(drawnCard.type) + ' (' + _('drawn') + ')',
-            () => this.bga.actions.performAction('actChooseCard', { card_id: parseInt(drawnCard.id, 10) })
+            chooseDrawn,
         );
         this.bga.statusBar.addActionButton(
             this.game.getCardLabel(savedCard.type) + ' (' + _('saved') + ')',
-            () => this.bga.actions.performAction('actChooseCard', { card_id: parseInt(savedCard.id, 10) }),
-            { color: 'secondary' }
+            chooseSaved,
+            { color: 'secondary' },
         );
+
+        // Make sure the saved card is rendered (in case setup data didn't include it)
+        this.game.showSavedCard(savedCard);
+
+        // Clickable cards (equivalent to the buttons above)
+        const drawnEl = document.getElementById('duelly-current-card');
+        if (drawnEl) {
+            drawnEl.classList.add('duelly-card-clickable');
+            drawnEl.onclick = chooseDrawn;
+        }
+        const savedEl = document.getElementById('duelly-saved-card');
+        if (savedEl) {
+            savedEl.classList.add('duelly-card-clickable');
+            savedEl.onclick = chooseSaved;
+        }
     }
 
-    onLeavingState() {}
+    onLeavingState() {
+        ['duelly-current-card', 'duelly-saved-card'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('duelly-card-clickable');
+                el.onclick = null;
+            }
+        });
+    }
 }
 
 // ─── State: ChooseFromRiver (river variant) ───
@@ -251,13 +278,11 @@ export class Game {
         const gridRows = parseInt(gamedatas.gridRows, 10);
         const gridCols = parseInt(gamedatas.gridCols, 10);
 
-        // Build the grid
+        // Build the grid — cards above board for readability
         const gameArea = this.bga.gameArea.getElement();
         gameArea.insertAdjacentHTML('beforeend', `
-            <div id="duelly-board-wrap">
-                <div id="duelly-board"></div>
-            </div>
             <div id="duelly-card-area">
+                <div id="duelly-card-area-spacer" style="display: none;"></div>
                 <div class="duelly-card-slot">
                     <div id="duelly-deck"></div>
                     <div id="duelly-deck-count" class="duelly-card-label">${gamedatas.deckCount}</div>
@@ -267,6 +292,13 @@ export class Game {
                     <div id="duelly-current-card"></div>
                     <div id="duelly-current-card-label" class="duelly-card-label"></div>
                 </div>
+                <div id="duelly-saved-card-slot" class="duelly-card-slot" style="display: none;">
+                    <div id="duelly-saved-card"></div>
+                    <div id="duelly-saved-card-label" class="duelly-card-label"></div>
+                </div>
+            </div>
+            <div id="duelly-board-wrap">
+                <div id="duelly-board"></div>
             </div>
         `);
 
@@ -296,6 +328,11 @@ export class Game {
         // Show current card
         if (gamedatas.currentCard) {
             this.showCurrentCard(gamedatas.currentCard);
+        }
+
+        // Show saved card if the current player has one (private — only sent to them)
+        if (gamedatas.savedCard) {
+            this.showSavedCard(gamedatas.savedCard);
         }
 
         // River variant: render face-up cards
@@ -366,6 +403,32 @@ export class Game {
         area.className = '';
         const label = document.getElementById('duelly-current-card-label');
         if (label) label.textContent = '';
+    }
+
+    showSavedCard(card) {
+        const slot = document.getElementById('duelly-saved-card-slot');
+        const el = document.getElementById('duelly-saved-card');
+        const label = document.getElementById('duelly-saved-card-label');
+        const spacer = document.getElementById('duelly-card-area-spacer');
+        if (!slot || !el || !label) return;
+        el.className = `duelly-card duelly-card-${card.type}`;
+        el.dataset.cardId = card.id;
+        label.textContent = this.getCardLabel(card.type) + ' (' + _('saved') + ')';
+        slot.style.display = '';
+        if (spacer) spacer.style.display = '';
+    }
+
+    clearSavedCard() {
+        const slot = document.getElementById('duelly-saved-card-slot');
+        const el = document.getElementById('duelly-saved-card');
+        const label = document.getElementById('duelly-saved-card-label');
+        const spacer = document.getElementById('duelly-card-area-spacer');
+        if (!slot || !el || !label) return;
+        slot.style.display = 'none';
+        el.className = '';
+        delete el.dataset.cardId;
+        label.textContent = '';
+        if (spacer) spacer.style.display = 'none';
     }
 
     renderRiver(river) {
@@ -594,6 +657,7 @@ export class Game {
 
     async notif_cardChosen(args) {
         this.showCurrentCard(args.card);
+        this.clearSavedCard();
     }
 
     async notif_volantPlaced(args) {
@@ -676,6 +740,6 @@ export class Game {
     }
 
     async notif_cardSaved(args) {
-        console.log('Card saved:', args.card);
+        this.showSavedCard(args.card);
     }
 }
