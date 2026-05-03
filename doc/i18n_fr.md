@@ -37,7 +37,31 @@ Document destiné au portail de traduction BGA Studio. Chaque chaîne source (an
 
 ---
 
-## 3. Barre de statut & boutons (client JS — `_(…)`)
+## 3. Descriptions d'état (PHP — vue opposant + fallback joueur actif)
+
+Définies dans le constructeur de chaque `GameState ACTIVE_PLAYER`. La version `${actplayer}` s'affiche pour l'opposant ; la version `${you}` est un fallback côté joueur actif (immédiatement remplacée par le `setTitle` JS au chargement).
+
+> `${actplayer}` est remplacé par BGA par le nom du joueur actif. Conserver tel quel.
+
+| Source (EN) | Traduction (FR) |
+|---|---|
+| `${actplayer} must choose which card to play` | `${actplayer} doit choisir quelle carte jouer` |
+| `${actplayer} must choose a card` | `${actplayer} doit choisir une carte` |
+| `${actplayer} must place a volant` | `${actplayer} doit placer un volant` |
+| `${actplayer} must stick a volant` | `${actplayer} doit coller un volant` |
+| `${actplayer} must move a volant` | `${actplayer} doit déplacer un volant` |
+| `${actplayer} must steal a volant` | `${actplayer} doit voler un volant` |
+| `${actplayer} must move a blocker` | `${actplayer} doit déplacer un bloqueur` |
+| `${you} must place a volant` | `${you} doit placer un volant` |
+| `${you} must stick a volant adjacent to an opposite-colored volant` | `${you} doit coller un volant à côté d'un volant de couleur opposée` |
+| `${you} must move a volant` | `${you} doit déplacer un volant` |
+| `${you} must steal a volant` | `${you} doit voler un volant` |
+
+> Les autres `${you} must …` (choose which card, choose a card from river, move a blocker) sont déjà listés en section 4 — la version `descriptionMyTurn` PHP réutilise textuellement la même chaîne que le `setTitle` JS, donc la traduction est partagée (BGA dédoublonne automatiquement, économie pour le traducteur).
+
+---
+
+## 4. Barre de statut & boutons (client JS — `_(…)`)
 
 ### Choix de carte
 
@@ -59,8 +83,8 @@ Document destiné au portail de traduction BGA Studio. Chaque chaîne source (an
 | `Blue` | `Bleu` |
 | `${you} must place a red volant` | `${you} doit placer un volant rouge` |
 | `${you} must place a blue volant` | `${you} doit placer un volant bleu` |
-| `${you} must stick a red volant adjacent to an opposite-colored volant (or a blocker if none exists)` | `${you} doit coller un volant rouge à côté d'un volant de couleur opposée (ou d'un bloqueur s'il n'y en a aucun)` |
-| `${you} must stick a blue volant adjacent to an opposite-colored volant (or a blocker if none exists)` | `${you} doit coller un volant bleu à côté d'un volant de couleur opposée (ou d'un bloqueur s'il n'y en a aucun)` |
+| `${you} must stick a red volant adjacent to an opposite-colored volant (or to a blocker if none exist)` | `${you} doit coller un volant rouge à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe)` |
+| `${you} must stick a blue volant adjacent to an opposite-colored volant (or to a blocker if none exist)` | `${you} doit coller un volant bleu à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe)` |
 | `${you} cannot move any volant — place one instead` | `${you} ne peut déplacer aucun volant — place-en un à la place` |
 | `${you} must select a red volant to move` | `${you} doit sélectionner un volant rouge à déplacer` |
 | `${you} must select a blue volant to move` | `${you} doit sélectionner un volant bleu à déplacer` |
@@ -82,6 +106,31 @@ Document destiné au portail de traduction BGA Studio. Chaque chaîne source (an
 |---|---|
 | `remaining` | `restantes` |
 
+### Tooltips des cartes (survol)
+
+| Source (EN) | Traduction (FR) |
+|---|---|
+| `Place a red volant on any free intersection.` | `Placez un volant rouge sur une intersection libre.` |
+| `Place a blue volant on any free intersection.` | `Placez un volant bleu sur une intersection libre.` |
+| `Choose a color, then place a volant of that color on any free intersection.` | `Choisissez une couleur, puis placez un volant de cette couleur sur une intersection libre.` |
+| `Place a red volant adjacent to an opposite-colored volant (or to a blocker if none exist).` | `Placez un volant rouge à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe).` |
+| `Place a blue volant adjacent to an opposite-colored volant (or to a blocker if none exist).` | `Placez un volant bleu à côté d'un volant de couleur opposée (ou d'un bloqueur si aucun n'existe).` |
+| `Move one of your red volants by one intersection in any direction. No blocker action follows.` | `Déplacez l'un de vos volants rouges d'une intersection dans n'importe quelle direction. Pas d'action de bloqueur ensuite.` |
+| `Move one of your blue volants by one intersection in any direction. No blocker action follows.` | `Déplacez l'un de vos volants bleus d'une intersection dans n'importe quelle direction. Pas d'action de bloqueur ensuite.` |
+| `Place a red volant on any free intersection, then secretly draw an extra card to keep for next turn.` | `Placez un volant rouge sur une intersection libre, puis piochez secrètement une carte supplémentaire à garder pour le tour suivant.` |
+| `Place a blue volant on any free intersection, then secretly draw an extra card to keep for next turn.` | `Placez un volant bleu sur une intersection libre, puis piochez secrètement une carte supplémentaire à garder pour le tour suivant.` |
+| `Remove any red volant from the grid. No blocker action follows.` | `Retirez n'importe quel volant rouge de la grille. Pas d'action de bloqueur ensuite.` |
+| `Remove any blue volant from the grid. No blocker action follows.` | `Retirez n'importe quel volant bleu de la grille. Pas d'action de bloqueur ensuite.` |
+
+### Tooltips des pièces sur le plateau
+
+| Source (EN) | Traduction (FR) |
+|---|---|
+| `Active blocker` | `Bloqueur actif` |
+| `Inactive blocker (cannot move this turn)` | `Bloqueur inactif (ne peut pas être déplacé ce tour)` |
+
+> Les tooltips de volants `Red Volant` / `Blue Volant` réutilisent les chaînes déjà listées en section « Étiquettes des cartes » ci-dessous (une seule entrée à traduire pour les deux usages).
+
 ### Étiquettes des cartes
 
 > Note : « Coller », « Déplacer », « Piocher », « Voler » sont les noms des actions du jeu — déjà en français dans la version source. Ils restent identiques en FR. « Volant » désigne la pièce posée sur le plateau (vocabulaire du jeu — non traduit).
@@ -102,7 +151,7 @@ Document destiné au portail de traduction BGA Studio. Chaque chaîne source (an
 
 ---
 
-## 4. Messages d'erreur (PHP `UserException`)
+## 5. Messages d'erreur (PHP `UserException`)
 
 Affichés en pop-up rouge si le joueur tente une action invalide.
 
@@ -119,12 +168,12 @@ Affichés en pop-up rouge si le joueur tente une action invalide.
 | `Invalid card source` | `Source de carte invalide` |
 | `Card is not in the river` | `La carte n'est pas dans la rivière` |
 | `Deck is empty` | `La pioche est vide` |
-| `No such saved card` | `Aucune carte gardée correspondante` |
+| `No such saved card` | `Carte gardée introuvable` |
 | `Invalid blocker` | `Bloqueur invalide` |
 
 ---
 
-## 5. Options de partie (`gameoptions.json`)
+## 6. Options de partie (`gameoptions.json`)
 
 ### Option 100 — « Movement and adjacency »
 
@@ -155,7 +204,7 @@ Affichés en pop-up rouge si le joueur tente une action invalide.
 
 ---
 
-## 6. Statistiques (`stats.json`)
+## 7. Statistiques (`stats.json`)
 
 | Source (EN) | Traduction (FR) |
 |---|---|
@@ -171,12 +220,36 @@ Affichés en pop-up rouge si le joueur tente une action invalide.
 
 ---
 
-## Procédure de chargement sur BGA Studio
+## Procédure de chargement
 
-1. Déployer le code (`make deploy`) — BGA extrait automatiquement les chaînes wrappées dans `_()`, `clienttranslate()` et les fichiers JSON config.
-2. Aller sur la page « Translation » du jeu dans BGA Studio.
-3. Sélectionner la langue **français**.
-4. Pour chaque chaîne extraite, copier la traduction depuis ce document.
-5. Sauvegarder. La version française sera servie aux joueurs avec locale FR.
+### Où vivent les traductions
 
-> Le code source reste en anglais (convention BGA). Les traductions vivent dans le portail BGA, pas dans le repo.
+Les traductions BGA **ne sont pas stockées dans le repo**. Elles vivent sur le **Translation Center** : https://en.boardgamearena.com/translationhq
+
+Le code source reste en anglais (convention BGA). Quand un joueur joue avec la locale FR, BGA récupère les traductions depuis le Translation Center à la volée.
+
+### Cycle de vie
+
+| Phase | Visibilité des chaînes au Translation Center | Action possible |
+|---|---|---|
+| **Alpha** (avant license/passage en bêta) | Pas exposées au public | Demander aux admins BGA d'ouvrir l'accès via le Discord BGA Developers |
+| **Beta** | Exposées automatiquement à toute la communauté | Saisir / valider les traductions FR |
+| **Production** | Servies au runtime selon la locale du joueur | — |
+
+### En pratique pour Duelly
+
+1. **Maintenant (alpha bloquée par licence)** : ce document fige la terminologie FR. Rien à faire côté Translation Center tant que l'accès n'est pas ouvert.
+2. **Vérifier que rien n'est oublié** : dans la Studio Control Panel du jeu, cliquer sur **« Display dummy translation »**. Cet outil de debug remplace chaque chaîne wrappée par un marqueur factice — toute chaîne user-facing qui reste en anglais brut est un bug à corriger côté code (oubli de `_()` ou `clienttranslate()`).
+3. **Quand l'accès s'ouvre** (alpha autorisée par admin OU passage en bêta) :
+   - Aller sur https://en.boardgamearena.com/translationhq
+   - Sélectionner Duelly + langue **français**
+   - Pour chaque chaîne, retrouver la traduction dans ce document (`Ctrl+F` sur la chaîne source)
+   - Coller, sauvegarder
+4. **Tester en jeu** : préférences BGA → langue **Français** → lancer une partie de test depuis Studio.
+
+### Ouvrir l'accès en alpha (workaround)
+
+Sur le Discord BGA Developers, message type :
+> *Hi! I'd like to enable translations for my alpha game `duelly` so I can pre-fill French before going beta. The strings are ready and documented internally. Could an admin open access? Thanks!*
+
+C'est routinier — les admins acceptent généralement.

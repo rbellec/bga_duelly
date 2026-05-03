@@ -6,7 +6,7 @@
 Two robots fight over a precious elixir! Draw cards, place volants on the grid, and maneuver blockers to be the first to align 5 of your color.
 
 ### FR
-Deux robots se disputent un précieux élixir ! Piochez des cartes, placez des volants sur la grille et manoeuvrez les bloqueurs pour être le premier à aligner 5 de votre couleur.
+Deux robots se disputent un précieux élixir ! Piochez des cartes, placez des volants sur la grille et manœuvrez les bloqueurs pour être le premier à aligner 5 volants de votre couleur.
 
 ---
 
@@ -48,7 +48,7 @@ Dans **Duelly**, deux robots steampunk — Steam (rouge) et Punk (bleu) — s'af
 
 **L'astuce : les Bloqueurs !** Chaque fois que vous posez un volant de la couleur adverse, vous devez déplacer un bloqueur pour le gêner. Trois bloqueurs tournent sur un cycle clair/sombre — anticipez !
 
-**Gagnez en alignant 5** de votre couleur : horizontalement, verticalement, en diagonale ou en rectangle 3x2.
+**Gagnez en alignant 5 volants** de votre couleur : horizontalement, verticalement, en diagonale ou en rectangle 3x2.
 
 Un duel rapide et tactique avec une pointe de hasard. Chaque carte compte — même celles qui ne sont pas les vôtres !
 

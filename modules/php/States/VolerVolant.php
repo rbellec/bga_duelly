@@ -14,7 +14,13 @@ class VolerVolant extends GameState
 {
     public function __construct(protected Game $game)
     {
-        parent::__construct($game, id: 35, type: StateType::ACTIVE_PLAYER);
+        parent::__construct(
+            $game,
+            id: 35,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} must steal a volant'),
+            descriptionMyTurn: clienttranslate('${you} must steal a volant'),
+        );
     }
 
     public function getArgs(): array

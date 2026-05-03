@@ -14,7 +14,13 @@ class MoveBlocker extends GameState
 {
     public function __construct(protected Game $game)
     {
-        parent::__construct($game, id: 40, type: StateType::ACTIVE_PLAYER);
+        parent::__construct(
+            $game,
+            id: 40,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} must move a blocker'),
+            descriptionMyTurn: clienttranslate('${you} must move a blocker'),
+        );
     }
 
     public function getArgs(): array

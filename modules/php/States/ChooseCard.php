@@ -14,7 +14,13 @@ class ChooseCard extends GameState
 {
     public function __construct(protected Game $game)
     {
-        parent::__construct($game, id: 15, type: StateType::ACTIVE_PLAYER);
+        parent::__construct(
+            $game,
+            id: 15,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} must choose which card to play'),
+            descriptionMyTurn: clienttranslate('${you} must choose which card to play'),
+        );
     }
 
     public function getArgs(): array

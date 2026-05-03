@@ -14,7 +14,13 @@ class DeplacerVolant extends GameState
 {
     public function __construct(protected Game $game)
     {
-        parent::__construct($game, id: 30, type: StateType::ACTIVE_PLAYER);
+        parent::__construct(
+            $game,
+            id: 30,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} must move a volant'),
+            descriptionMyTurn: clienttranslate('${you} must move a volant'),
+        );
     }
 
     public function getArgs(): array

@@ -14,7 +14,13 @@ class ChooseFromRiver extends GameState
 {
     public function __construct(protected Game $game)
     {
-        parent::__construct($game, id: 12, type: StateType::ACTIVE_PLAYER);
+        parent::__construct(
+            $game,
+            id: 12,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} must choose a card'),
+            descriptionMyTurn: clienttranslate('${you} must choose a card from the river, the deck, or your saved card'),
+        );
     }
 
     public function getArgs(): array
