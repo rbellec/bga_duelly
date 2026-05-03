@@ -23,11 +23,14 @@
 
 #duelly-board {
     position: absolute;
-    /* Tuned to land on the brass frame interior of board.webp */
-    left: 13.2%;
-    top: 9%;
-    width: 75.6%;
-    height: 80%;
+    /* The board is a 7×7 grid of INTERSECTIONS (Go-style placement, not Chess-
+       style). Each click cell is centered on a bar crossing of board.webp.
+       Bar positions measured from the artwork: 7 vertical and 7 horizontal
+       brass bars at pitch ~112 px in the source 1200×1125 image. */
+    left: 14.42%;
+    top: 14.84%;
+    width: 65.33%;
+    height: 69.78%;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     grid-template-rows: repeat(7, 1fr);
