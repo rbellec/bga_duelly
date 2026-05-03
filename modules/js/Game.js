@@ -420,9 +420,12 @@ export class Game {
         const cell = document.getElementById(`duelly-cell-${row}-${col}`);
         if (!cell) return;
 
-        // Remove existing piece in cell
+        // Remove existing piece in cell (and its tooltip)
         const existing = cell.querySelector('.duelly-piece');
-        if (existing) existing.remove();
+        if (existing) {
+            this.detachTooltip(existing);
+            existing.remove();
+        }
 
         const el = document.createElement('div');
 
@@ -436,6 +439,16 @@ export class Game {
 
         el.dataset.pieceId = piece.id;
         cell.appendChild(el);
+        this.attachTooltip(el, this.getPieceTooltip(piece));
+    }
+
+    getPieceTooltip(piece) {
+        if (piece.piece_type === 'blocker') {
+            return piece.piece_color === 'dark'
+                ? _('Inactive blocker (cannot move this turn)')
+                : _('Active blocker');
+        }
+        return piece.piece_color === 'red' ? _('Red volant') : _('Blue volant');
     }
 
     showCurrentCard(card) {
@@ -772,6 +785,7 @@ export class Game {
             if (prevEl) {
                 prevEl.classList.remove('duelly-blocker-dark');
                 prevEl.classList.add('duelly-blocker-light');
+                this.attachTooltip(prevEl, this.getPieceTooltip({ piece_type: 'blocker', piece_color: 'light' }));
             }
         }
 
