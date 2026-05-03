@@ -59,8 +59,9 @@ Click routing in `onCellClick()` uses mode flags: `blockerMode`, `deplacerMoves`
 
 Open questions with authors tracked in `doc/AUTHOR_QUESTIONS.md`. Implementation assumptions in `doc/ASSUMPTIONS.md` with `[Hx]` IDs referenced in code comments. Key pending items:
 - [H2] Exact blocker starting positions (photo pending)
-- [H13] Whether Déplacer allows diagonal movement (orthogonal assumed)
 - Q7: Whether 3x2 win condition requires 5 or 6 volants (6 assumed)
+
+[H13] Déplacer movement is **resolved**: 8 directions (diagonals included) is now the default; 4-direction "Classic" is kept as a table option variant.
 
 ## BGA framework constraints
 
