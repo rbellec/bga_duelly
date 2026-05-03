@@ -35,18 +35,16 @@ Merci pour votre temps !
 
 ## Questions ouvertes (OPEN)
 
+## Questions fermées (CLOSED)
+
 ### Q1. [RULES-VISUAL] Position initiale des 3 bloqueurs
-**Status :** OPEN — photo reçue par mail, en attente d'analyse
+**Status :** CLOSED (2026-05-03) — coordonnées extraites de la photo
 
 **Ce que dit la règle :** "Posez les 3 Bloqueurs côté clair sur les 3 croisements au centre de la grille."
 
 **Réponse des auteurs (2025-04-15) :** "Il n'y a qu'une seule possibilité de position de départ avec 3 bloqueurs centraux, voir photo en pièce jointe."
 
-**En attente :** Analyse de la photo pour extraire les coordonnées exactes.
-
----
-
-## Questions fermées (CLOSED)
+**Impact code :** `INITIAL_BLOCKERS = [[3, 2], [3, 3], [3, 4]]` dans `Game.php` (ligne médiane, trois croisements centraux).
 
 ### Q2. [RULES-AMBIGUOUS] Bloqueur sur un croisement occupé par un volant ?
 **Status :** CLOSED (2025-04-15) — hypothèse [H3] confirmée
