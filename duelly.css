@@ -10,21 +10,37 @@
     margin: 20px 0;
 }
 
+/* The artwork wrapper preserves the plateau.pdf 1200×1125 ratio (~1.067:1).
+   The clickable 7×7 grid is positioned absolutely over the brass frame interior. */
+#duelly-board-frame {
+    position: relative;
+    width: 720px;
+    height: 675px;
+    background-image: url('img/board.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
 #duelly-board {
+    position: absolute;
+    /* The board is a 7×7 grid of INTERSECTIONS (Go-style placement, not Chess-
+       style). Each click cell is centered on a bar crossing of board.webp.
+       Bar positions measured from the artwork: 7 vertical and 7 horizontal
+       brass bars at pitch ~112 px in the source 1200×1125 image. */
+    left: 14.42%;
+    top: 14.84%;
+    width: 65.33%;
+    height: 69.78%;
     display: grid;
-    gap: 2px;
-    width: 560px;
-    height: 560px;
-    background: #5c4a3a;
-    border: 4px solid #3d2e1f;
-    border-radius: 8px;
-    padding: 4px;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 0;
 }
 
 .duelly-cell {
-    background: #8b7355;
-    border: 1px solid #6b5b47;
-    border-radius: 4px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     position: relative;
     cursor: default;
     display: flex;
@@ -34,73 +50,78 @@
 }
 
 .duelly-cell:hover {
-    background: #9b8365;
+    background: rgba(255, 255, 255, 0.08);
 }
 
 /* ─── Selectable cells (highlighted for placement) ─── */
 
+/* Cyan "steam glow" with a brightness pulse — chosen for high contrast vs the
+   warm brass artwork and to stay distinct from saturated red/blue volants. */
 .duelly-cell.duelly-selectable {
-    background: rgba(255, 215, 0, 0.3);
+    background: rgba(180, 230, 255, 0.18);
     cursor: pointer;
-    box-shadow: inset 0 0 0 2px rgba(255, 215, 0, 0.6);
+    box-shadow:
+        inset 0 0 0 2px rgba(120, 220, 255, 0.85),
+        inset 0 0 12px rgba(180, 230, 255, 0.4);
+    animation: duelly-cell-pulse 1.6s ease-in-out infinite;
 }
 
 .duelly-cell.duelly-selectable:hover {
-    background: rgba(255, 215, 0, 0.5);
+    background: rgba(180, 230, 255, 0.35);
+    box-shadow:
+        inset 0 0 0 3px rgba(160, 240, 255, 1),
+        inset 0 0 18px rgba(180, 240, 255, 0.7);
 }
 
+@keyframes duelly-cell-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.35); }
+}
+
+/* Move destinations: saturated emerald, distinct from the cyan selectable. */
 .duelly-cell.duelly-destination {
-    background: rgba(0, 200, 100, 0.3);
+    background: rgba(80, 230, 130, 0.22);
     cursor: pointer;
-    box-shadow: inset 0 0 0 2px rgba(0, 200, 100, 0.6);
+    box-shadow:
+        inset 0 0 0 2px rgba(50, 220, 100, 0.9),
+        inset 0 0 10px rgba(80, 230, 130, 0.4);
 }
 
 .duelly-cell.duelly-destination:hover {
-    background: rgba(0, 200, 100, 0.5);
+    background: rgba(80, 230, 130, 0.4);
+    box-shadow:
+        inset 0 0 0 3px rgba(50, 230, 110, 1),
+        inset 0 0 16px rgba(80, 240, 140, 0.7);
 }
 
 /* ─── Pieces ─── */
 
 .duelly-piece {
-    width: 80%;
-    height: 80%;
-    border-radius: 50%;
+    width: 90%;
+    height: 90%;
     position: absolute;
-    top: 10%;
-    left: 10%;
+    top: 5%;
+    left: 5%;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
     transition: all 0.3s ease;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
 /* Volants */
-.duelly-volant-red {
-    background: radial-gradient(circle at 35% 35%, #ff6b6b, #dc3545);
-    border: 2px solid #a71d2a;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+.duelly-volant-red    { background-image: url('img/volant_red.webp'); }
+.duelly-volant-blue   { background-image: url('img/volant_blue.webp'); }
+
+/* Black volant (joker) — unused in BGA edition but kept as fallback gradient */
+.duelly-volant-black {
+    background: radial-gradient(circle at 35% 35%, #444, #000);
+    border-radius: 50%;
 }
 
-.duelly-volant-blue {
-    background: radial-gradient(circle at 35% 35%, #6ba3ff, #2b7de9);
-    border: 2px solid #1a5bb5;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-/* Blockers */
-.duelly-blocker {
-    background: radial-gradient(circle at 35% 35%, #a0a0a0, #606060);
-    border: 3px solid #404040;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-}
-
-.duelly-blocker-light {
-    background: radial-gradient(circle at 35% 35%, #c0c0a0, #8a8a6a);
-    border-color: #6a6a4a;
-}
-
-.duelly-blocker-dark {
-    background: radial-gradient(circle at 35% 35%, #605050, #3a2a2a);
-    border-color: #2a1a1a;
-    opacity: 0.7;
-}
+/* Blockers (manomètres). "light" = active (showing pressure), "dark" = inactive. */
+.duelly-blocker-light { background-image: url('img/blocker_light.webp'); }
+.duelly-blocker-dark  { background-image: url('img/blocker_dark.webp'); }
 
 /* Selectable pieces */
 .duelly-selectable-piece {
