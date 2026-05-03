@@ -164,6 +164,10 @@ Affichés en pop-up rouge si le joueur tente une action invalide.
 | `Volants moved` | `Volants déplacés` |
 | `Volants stolen` | `Volants volés` |
 | `Blockers moved` | `Bloqueurs déplacés` |
+| `Saved cards played` | `Cartes gardées jouées` |
+| `Black cards (own color)` | `Cartes noires (couleur du joueur)` |
+| `Black cards (opponent color)` | `Cartes noires (couleur adverse)` |
+| `Forced placements` | `Placements forcés` |
 
 ---
 

@@ -51,6 +51,7 @@ class ChooseCard extends GameState
             $this->game->cards->insertCardOnExtremePosition((int) $drawnCard['id'], 'deck', false);
             $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
             $chosenCard = $this->game->cards->getCard($savedCardId);
+            $this->game->bga->playerStats->inc('saved_card_used', 1, $playerId);
         } else {
             throw new UserException(clienttranslate('Invalid card choice'));
         }

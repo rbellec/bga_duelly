@@ -17,7 +17,7 @@ class DrawCard extends GameState
 
     public function onEnteringState(int $activePlayerId): mixed
     {
-        // TODO: re-enable when stats work — $this->game->bga->tableStats->inc('turns_number', 1);
+        $this->game->bga->tableStats->inc('turns_number', 1);
 
         // Check if grid is full → match nul [H12]
         if ($this->game->isGridFull()) {

@@ -120,10 +120,10 @@ namespace Bga\GameFramework\Components {
 
     class PlayerStats
     {
-        public function init(string $name, mixed $value, int $playerId): void {}
+        public function init(string $name, mixed $value, bool $updateTableStat = false): void {}
         public function set(string $name, mixed $value, int $playerId): void {}
         public function get(string $name, int $playerId): mixed { return null; }
-        public function inc(string $name, int $delta = 1, int $playerId = 0): void {}
+        public function inc(string $name, int $delta, int $playerId, bool $updateTableStat = false): void {}
     }
 
     class TableOptions

@@ -26,6 +26,26 @@
             "id": 13,
             "name": "Blockers moved",
             "type": "int"
+        },
+        "saved_card_used": {
+            "id": 14,
+            "name": "Saved cards played",
+            "type": "int"
+        },
+        "black_volants_own": {
+            "id": 15,
+            "name": "Black cards (own color)",
+            "type": "int"
+        },
+        "black_volants_opponent": {
+            "id": 16,
+            "name": "Black cards (opponent color)",
+            "type": "int"
+        },
+        "fallback_placements": {
+            "id": 17,
+            "name": "Forced placements",
+            "type": "int"
         }
     }
 }

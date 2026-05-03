@@ -57,7 +57,7 @@ class VolerVolant extends GameState
         $this->game->DbQuery("DELETE FROM duelly_board WHERE id = $volant_id");
 
         $this->game->cards->moveCard((int) $card['id'], 'discard');
-        // $this->game->bga->playerStats->inc('volants_stolen', 1, $playerId);
+        $this->game->bga->playerStats->inc('volants_stolen', 1, $playerId);
 
         $this->game->bga->notify->all('volantStolen', clienttranslate('${player_name} steals a ${color_label} volant'), [
             'i18n' => ['color_label'],
@@ -92,7 +92,8 @@ class VolerVolant extends GameState
         $volantId = $this->game->placeVolant($row, $col, $cardColor);
 
         $this->game->cards->moveCard((int) $card['id'], 'discard');
-        // $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+        $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+        $this->game->bga->playerStats->inc('fallback_placements', 1, $playerId);
 
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color_label} volant (nothing to steal)'), [
             'i18n' => ['color_label'],
