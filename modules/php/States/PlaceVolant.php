@@ -45,6 +45,11 @@ class PlaceVolant extends GameState
         $volantId = $this->game->placeVolant($row, $col, $volantColor);
         $this->game->cards->moveCard((int) $card['id'], 'discard');
         $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+        if ($cardColor === null) {
+            $playerColor = $this->game->getPlayerGameColor($playerId);
+            $blackStat = ($volantColor === $playerColor) ? 'black_volants_own' : 'black_volants_opponent';
+            $this->game->bga->playerStats->inc($blackStat, 1, $playerId);
+        }
 
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color_label} volant'), [
             'i18n' => ['color_label'],

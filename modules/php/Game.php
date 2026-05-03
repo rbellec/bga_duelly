@@ -149,6 +149,10 @@ class Game extends Table
         $this->bga->playerStats->init('volants_moved', 0);
         $this->bga->playerStats->init('volants_stolen', 0);
         $this->bga->playerStats->init('blockers_moved', 0);
+        $this->bga->playerStats->init('saved_card_used', 0);
+        $this->bga->playerStats->init('black_volants_own', 0);
+        $this->bga->playerStats->init('black_volants_opponent', 0);
+        $this->bga->playerStats->init('fallback_placements', 0);
 
         // Init globals
         $this->bga->globals->set('last_blocker_id', 0);

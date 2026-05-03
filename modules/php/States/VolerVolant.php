@@ -93,6 +93,7 @@ class VolerVolant extends GameState
 
         $this->game->cards->moveCard((int) $card['id'], 'discard');
         $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
+        $this->game->bga->playerStats->inc('fallback_placements', 1, $playerId);
 
         $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color_label} volant (nothing to steal)'), [
             'i18n' => ['color_label'],
