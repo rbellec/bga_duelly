@@ -9,6 +9,10 @@ use Bga\GameFramework\Components\Deck;
 use Bga\GameFramework\Table;
 use Bga\GameFramework\UserException;
 use Bga\Games\Duelly\States\DrawCard;
+use Bga\Games\Duelly\States\EndScore;
+use Bga\Games\Duelly\States\MoveBlocker;
+use Bga\Games\Duelly\States\NextPlayer;
+use Bga\Games\Duelly\States\PiocherExtra;
 
 class Game extends Table
 {
@@ -348,16 +352,26 @@ class Game extends Table
         );
     }
 
+    /**
+     * Returns a "row,col" => true map of every occupied cell, in a single query.
+     * Use this when you need to test multiple cells; it avoids the N+1 you'd get
+     * by calling isPositionFree() in a loop.
+     *
+     * @return array<string, true>
+     */
+    public function getOccupiedSet(): array
+    {
+        $rows = $this->getObjectListFromDB('SELECT `row`, `col` FROM duelly_board');
+        $set = [];
+        foreach ($rows as $r) {
+            $set[(int) $r['row'] . ',' . (int) $r['col']] = true;
+        }
+        return $set;
+    }
+
     public function getFreePositions(): array
     {
-        $occupied = $this->getObjectListFromDB(
-            'SELECT `row`, `col` FROM duelly_board',
-        );
-        $occupiedSet = [];
-        foreach ($occupied as $o) {
-            $occupiedSet[$o['row'] . ',' . $o['col']] = true;
-        }
-
+        $occupiedSet = $this->getOccupiedSet();
         $free = [];
         for ($r = 0; $r < self::GRID_ROWS; $r++) {
             for ($c = 0; $c < self::GRID_COLS; $c++) {
@@ -397,6 +411,7 @@ class Game extends Table
             );
         }
 
+        $occupied = $this->getOccupiedSet();
         $positions = [];
         $seen = [];
         foreach ($targets as $t) {
@@ -405,7 +420,7 @@ class Game extends Table
                 $c = (int) $t['col'] + $d[1];
                 $key = "$r,$c";
                 if ($r >= 0 && $r < self::GRID_ROWS && $c >= 0 && $c < self::GRID_COLS
-                    && !isset($seen[$key]) && $this->isPositionFree($r, $c)) {
+                    && !isset($seen[$key]) && !isset($occupied[$key])) {
                     $positions[] = ['row' => $r, 'col' => $c];
                     $seen[$key] = true;
                 }
@@ -422,6 +437,7 @@ class Game extends Table
 
         // [H13] Movement directions depend on game option
         $directions = $this->getMovementDirections();
+        $occupied = $this->getOccupiedSet();
         $moves = [];
         foreach ($volants as $v) {
             $dests = [];
@@ -429,7 +445,7 @@ class Game extends Table
                 $r = (int) $v['row'] + $d[0];
                 $c = (int) $v['col'] + $d[1];
                 if ($r >= 0 && $r < self::GRID_ROWS && $c >= 0 && $c < self::GRID_COLS
-                    && $this->isPositionFree($r, $c)) {
+                    && !isset($occupied["$r,$c"])) {
                     $dests[] = ['row' => $r, 'col' => $c];
                 }
             }
@@ -472,20 +488,24 @@ class Game extends Table
 
     /**
      * Check for a winning alignment. Returns winning color or null.
+     * Both colors are checked from a single SELECT (one query per turn instead of two).
      */
     public function checkWin(): ?string
     {
+        $sets = $this->buildVolantPositionSetsByColor();
         foreach ([self::COLOR_RED, self::COLOR_BLUE] as $color) {
-            if ($this->hasWinningAlignment($color)) {
+            if ($this->hasWinningAlignment($sets[$color])) {
                 return $color;
             }
         }
         return null;
     }
 
-    public function hasWinningAlignment(string $color): bool
+    /**
+     * @param array<string, true> $set
+     */
+    private function hasWinningAlignment(array $set): bool
     {
-        $set = $this->buildVolantPositionSet($color);
         if (count($set) < 5) {
             return false;
         }
@@ -534,20 +554,23 @@ class Game extends Table
     }
 
     /**
-     * Builds an O(1)-lookup set of "row,col" keys for all volants of a given color.
+     * Builds two O(1)-lookup sets of "row,col" keys (one per color) in a single query.
      *
-     * @return array<string, true>
+     * @return array{red: array<string, true>, blue: array<string, true>}
      */
-    private function buildVolantPositionSet(string $color): array
+    private function buildVolantPositionSetsByColor(): array
     {
         $volants = $this->getObjectListFromDB(
-            "SELECT `row`, `col` FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "' AND piece_color = '$color'",
+            "SELECT `row`, `col`, piece_color FROM duelly_board WHERE piece_type = '" . self::PIECE_VOLANT . "'",
         );
-        $set = [];
+        $sets = [self::COLOR_RED => [], self::COLOR_BLUE => []];
         foreach ($volants as $v) {
-            $set[(int) $v['row'] . ',' . (int) $v['col']] = true;
+            $color = (string) $v['piece_color'];
+            if (isset($sets[$color])) {
+                $sets[$color][(int) $v['row'] . ',' . (int) $v['col']] = true;
+            }
         }
-        return $set;
+        return $sets;
     }
 
     /**
@@ -610,6 +633,111 @@ class Game extends Table
             $color,
         ));
         return (int) $this->DbGetLastId();
+    }
+
+    /**
+     * Standard volantPlaced notification. The message is passed in (each state
+     * uses a slightly different wording — "places", "sticks", "(no move possible)", …).
+     */
+    public function notifyVolantPlaced(
+        int $playerId,
+        int $volantId,
+        string $color,
+        int $row,
+        int $col,
+        array $card,
+        string $message,
+    ): void {
+        $this->bga->notify->all('volantPlaced', $message, [
+            'i18n' => ['color_label'],
+            'player_id' => $playerId,
+            'player_name' => $this->getPlayerNameById($playerId),
+            'volant_id' => $volantId,
+            'color' => $color,
+            'color_label' => $color === self::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
+            'row' => $row,
+            'col' => $col,
+            'card' => $card,
+        ]);
+    }
+
+    /**
+     * Run the post-placement win check [H11]. Returns EndScore::class if a player has won
+     * (score is set as a side-effect), or null if the game continues.
+     */
+    public function resolveWinIfAny(): ?string
+    {
+        $winner = $this->checkWin();
+        if ($winner === null) {
+            return null;
+        }
+        $winnerId = $this->getPlayerIdByGameColor($winner);
+        $this->bga->playerScore->set($winnerId, 1);
+        return EndScore::class;
+    }
+
+    /**
+     * Routes the state machine after a non-winning volant placement:
+     * - opponent color placed + blockers available → MoveBlocker
+     * - piocher card → PiocherExtra (direct, or after MoveBlocker via pending_piocher)
+     * - otherwise → NextPlayer
+     */
+    public function routeAfterPlacement(int $playerId, string $placedColor, bool $isPiocher = false): string
+    {
+        $playerColor = $this->getPlayerGameColor($playerId);
+        $needsBlocker = ($placedColor !== $playerColor);
+
+        if ($needsBlocker && $this->getAvailableBlockers() !== []) {
+            $this->bga->globals->set('needs_blocker_action', true);
+            if ($isPiocher) {
+                $this->bga->globals->set('pending_piocher', true);
+            }
+            return MoveBlocker::class;
+        }
+
+        if ($isPiocher) {
+            return PiocherExtra::class;
+        }
+
+        return NextPlayer::class;
+    }
+
+    /**
+     * Shared "fallback placement" flow used by Déplacer (no move possible)
+     * and Voler (nothing to steal): place a volant of the card's color at (row, col),
+     * notify, count the fallback stat, then run win-check + post-placement routing.
+     */
+    public function performFallbackPlacement(int $playerId, int $row, int $col, string $message): string
+    {
+        $card = $this->bga->globals->get('current_card');
+        $cardColor = $this->getCardColor($card['type']);
+
+        $this->assertPositionInBoundsAndFree($row, $col);
+
+        $volantId = $this->placeVolant($row, $col, $cardColor);
+        $this->cards->moveCard((int) $card['id'], 'discard');
+        $this->bga->playerStats->inc('volants_placed', 1, $playerId);
+        $this->bga->playerStats->inc('fallback_placements', 1, $playerId);
+
+        $this->notifyVolantPlaced($playerId, $volantId, $cardColor, $row, $col, $card, $message);
+
+        if ($end = $this->resolveWinIfAny()) {
+            return $end;
+        }
+
+        return $this->routeAfterPlacement($playerId, $cardColor);
+    }
+
+    public function getSavedCardId(int $playerId): int
+    {
+        return (int) $this->getUniqueValueFromDB(
+            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
+        );
+    }
+
+    public function clearSavedCard(int $playerId): void
+    {
+        $this->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
     }
 
     /**

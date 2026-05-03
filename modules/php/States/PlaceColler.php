@@ -67,36 +67,21 @@ class PlaceColler extends GameState
         $this->game->cards->moveCard((int) $card['id'], 'discard');
         $this->game->bga->playerStats->inc('volants_placed', 1, $playerId);
 
-        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} sticks a ${color_label} volant'), [
-            'i18n' => ['color_label'],
-            'player_id' => $playerId,
-            'player_name' => $this->game->getPlayerNameById($playerId),
-            'volant_id' => $volantId,
-            'color' => $cardColor,
-            'color_label' => $cardColor === Game::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
-            'row' => $row,
-            'col' => $col,
-            'card' => $card,
-        ]);
+        $this->game->notifyVolantPlaced(
+            $playerId,
+            $volantId,
+            $cardColor,
+            $row,
+            $col,
+            $card,
+            clienttranslate('${player_name} sticks a ${color_label} volant'),
+        );
 
-        // Check win [H11] — immediate, before blocker
-        $winner = $this->game->checkWin();
-        if ($winner !== null) {
-            $winnerId = $this->game->getPlayerIdByGameColor($winner);
-            $this->game->bga->playerScore->set($winnerId, 1);
-            return EndScore::class;
+        if ($end = $this->game->resolveWinIfAny()) {
+            return $end;
         }
 
-        // Blocker action if placed opponent's color
-        $playerColor = $this->game->getPlayerGameColor($playerId);
-        $needsBlocker = ($cardColor !== $playerColor);
-
-        if ($needsBlocker && $this->game->getAvailableBlockers() !== []) {
-            $this->game->bga->globals->set('needs_blocker_action', true);
-            return MoveBlocker::class;
-        }
-
-        return NextPlayer::class;
+        return $this->game->routeAfterPlacement($playerId, $cardColor);
     }
 
     public function zombie(int $playerId): string

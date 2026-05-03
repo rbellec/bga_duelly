@@ -26,9 +26,7 @@ class ChooseFromRiver extends GameState
     public function getArgs(): array
     {
         $playerId = (int) $this->game->getActivePlayerId();
-        $savedCardId = (int) $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
-        )['saved_card_id'];
+        $savedCardId = $this->game->getSavedCardId($playerId);
         $savedCard = $savedCardId !== 0 ? $this->game->cards->getCard($savedCardId) : null;
 
         return [
@@ -84,13 +82,11 @@ class ChooseFromRiver extends GameState
 
     private function takeSaved(int $playerId, int $cardId): array
     {
-        $savedCardId = (int) $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
-        )['saved_card_id'];
+        $savedCardId = $this->game->getSavedCardId($playerId);
         if (!$savedCardId || $savedCardId !== $cardId) {
             throw new UserException(clienttranslate('No such saved card'));
         }
-        $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
+        $this->game->clearSavedCard($playerId);
         $this->game->cards->moveCard($savedCardId, 'drawn');
         return $this->game->cards->getCard($savedCardId);
     }
@@ -104,9 +100,7 @@ class ChooseFromRiver extends GameState
         if ($this->game->cards->countCardInLocation('deck') > 0) {
             return $this->actChooseFromRiver('hidden');
         }
-        $savedCardId = (int) $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
-        )['saved_card_id'];
+        $savedCardId = $this->game->getSavedCardId($playerId);
         if ($savedCardId !== 0) {
             return $this->actChooseFromRiver('saved', $savedCardId);
         }

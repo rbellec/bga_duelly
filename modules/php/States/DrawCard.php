@@ -32,10 +32,7 @@ class DrawCard extends GameState
         // Draw a card from the deck
         $card = $this->game->cards->pickCardForLocation('deck', 'drawn');
 
-        // Check if player has a saved card (from Piocher)
-        $savedCardId = $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = {$activePlayerId}",
-        )['saved_card_id'];
+        $savedCardId = $this->game->getSavedCardId($activePlayerId);
 
         // Store the drawn card
         $this->game->bga->globals->set('current_card', $card);

@@ -25,12 +25,9 @@ class ChooseCard extends GameState
 
     public function getArgs(): array
     {
-        $playerId = $this->game->getActivePlayerId();
+        $playerId = (int) $this->game->getActivePlayerId();
         $drawnCard = $this->game->bga->globals->get('current_card');
-        $savedCardId = (int) $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
-        )['saved_card_id'];
-        $savedCard = $this->game->cards->getCard($savedCardId);
+        $savedCard = $this->game->cards->getCard($this->game->getSavedCardId($playerId));
 
         return [
             'drawnCard' => $drawnCard,
@@ -43,19 +40,17 @@ class ChooseCard extends GameState
     {
         $playerId = (int) $this->game->getActivePlayerId();
         $drawnCard = $this->game->bga->globals->get('current_card');
-        $savedCardId = (int) $this->game->getObjectFromDB(
-            "SELECT saved_card_id FROM player WHERE player_id = $playerId",
-        )['saved_card_id'];
+        $savedCardId = $this->game->getSavedCardId($playerId);
 
         if ($card_id === (int) $drawnCard['id']) {
             // Play drawn card, put saved card back to bottom of deck
             $this->game->cards->insertCardOnExtremePosition($savedCardId, 'deck', false);
-            $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
+            $this->game->clearSavedCard($playerId);
             $chosenCard = $drawnCard;
         } elseif ($card_id === $savedCardId) {
             // Play saved card, put drawn card back to bottom of deck
             $this->game->cards->insertCardOnExtremePosition((int) $drawnCard['id'], 'deck', false);
-            $this->game->DbQuery("UPDATE player SET saved_card_id = NULL WHERE player_id = $playerId");
+            $this->game->clearSavedCard($playerId);
             $chosenCard = $this->game->cards->getCard($savedCardId);
             $this->game->bga->playerStats->inc('saved_card_used', 1, $playerId);
         } else {

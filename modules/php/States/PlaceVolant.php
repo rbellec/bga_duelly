@@ -57,27 +57,21 @@ class PlaceVolant extends GameState
             $this->game->bga->playerStats->inc($blackStat, 1, $playerId);
         }
 
-        $this->game->bga->notify->all('volantPlaced', clienttranslate('${player_name} places a ${color_label} volant'), [
-            'i18n' => ['color_label'],
-            'player_id' => $playerId,
-            'player_name' => $this->game->getPlayerNameById($playerId),
-            'volant_id' => $volantId,
-            'color' => $volantColor,
-            'color_label' => $volantColor === Game::COLOR_RED ? clienttranslate('red') : clienttranslate('blue'),
-            'row' => $row,
-            'col' => $col,
-            'card' => $card,
-        ]);
+        $this->game->notifyVolantPlaced(
+            $playerId,
+            $volantId,
+            $volantColor,
+            $row,
+            $col,
+            $card,
+            clienttranslate('${player_name} places a ${color_label} volant'),
+        );
 
-        // Check for win [H11] — immediate, before blocker action
-        $winner = $this->game->checkWin();
-        if ($winner !== null) {
-            $winnerId = $this->game->getPlayerIdByGameColor($winner);
-            $this->game->bga->playerScore->set($winnerId, 1);
-            return EndScore::class;
+        if ($end = $this->game->resolveWinIfAny()) {
+            return $end;
         }
 
-        return $this->routeAfterPlacement($volantColor, $playerId, $cardAction === 'piocher');
+        return $this->game->routeAfterPlacement($playerId, $volantColor, $cardAction === 'piocher');
     }
 
     /**
@@ -92,32 +86,6 @@ class PlaceVolant extends GameState
             throw new UserException(clienttranslate('Invalid color choice'));
         }
         return $chosenColor;
-    }
-
-    /**
-     * Picks the next state after a successful, non-winning placement:
-     * - opponent color placed + blockers available → MoveBlocker (piocher pending if applicable)
-     * - piocher card → PiocherExtra
-     * - otherwise → NextPlayer
-     */
-    private function routeAfterPlacement(string $volantColor, int $playerId, bool $isPiocher): string
-    {
-        $playerColor = $this->game->getPlayerGameColor($playerId);
-        $needsBlocker = ($volantColor !== $playerColor);
-
-        if ($needsBlocker && $this->game->getAvailableBlockers() !== []) {
-            $this->game->bga->globals->set('needs_blocker_action', true);
-            if ($isPiocher) {
-                $this->game->bga->globals->set('pending_piocher', true);
-            }
-            return MoveBlocker::class;
-        }
-
-        if ($isPiocher) {
-            return PiocherExtra::class;
-        }
-
-        return NextPlayer::class;
     }
 
     public function zombie(int $playerId): string
