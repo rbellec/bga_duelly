@@ -285,7 +285,7 @@ export class Game {
                 <div id="duelly-card-area-spacer" style="display: none;"></div>
                 <div class="duelly-card-slot">
                     <div id="duelly-deck"></div>
-                    <div id="duelly-deck-count" class="duelly-card-label">${gamedatas.deckCount}</div>
+                    <div id="duelly-deck-count" class="duelly-card-label">${gamedatas.deckCount} ${_('remaining')}</div>
                 </div>
                 ${gamedatas.riverMode ? '<div id="duelly-river"></div>' : ''}
                 <div class="duelly-card-slot">
@@ -643,7 +643,7 @@ export class Game {
     async notif_cardDrawn(args) {
         this.showCurrentCard(args.card);
         const deckCount = document.getElementById('duelly-deck-count');
-        if (deckCount) deckCount.textContent = args.deckCount;
+        if (deckCount) deckCount.textContent = `${args.deckCount} ${_('remaining')}`;
         if (args.river) this.renderRiver(args.river);
     }
 
@@ -654,7 +654,7 @@ export class Game {
     async notif_riverRefilled(args) {
         this.renderRiver(args.river);
         const deckCount = document.getElementById('duelly-deck-count');
-        if (deckCount) deckCount.textContent = args.deckCount;
+        if (deckCount) deckCount.textContent = `${args.deckCount} ${_('remaining')}`;
     }
 
     async notif_cardChosen(args) {
@@ -738,7 +738,7 @@ export class Game {
 
     async notif_piocherExtra(args) {
         const deckCount = document.getElementById('duelly-deck-count');
-        if (deckCount) deckCount.textContent = args.deckCount;
+        if (deckCount) deckCount.textContent = `${args.deckCount} ${_('remaining')}`;
     }
 
     async notif_cardSaved(args) {
