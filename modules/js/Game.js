@@ -374,6 +374,44 @@ export class Game {
         return labels[cardType] || cardType;
     }
 
+    getCardTooltip(cardType) {
+        const tooltips = {
+            'volant_red': _('Place a red volant on any free intersection.'),
+            'volant_blue': _('Place a blue volant on any free intersection.'),
+            'volant_black': _('Choose a color, then place a volant of that color on any free intersection.'),
+            'coller_red': _('Place a red volant adjacent to an opposite-colored volant (or to a blocker if none exist).'),
+            'coller_blue': _('Place a blue volant adjacent to an opposite-colored volant (or to a blocker if none exist).'),
+            'deplacer_red': _('Move one of your red volants by one intersection in any direction. No blocker action follows.'),
+            'deplacer_blue': _('Move one of your blue volants by one intersection in any direction. No blocker action follows.'),
+            'piocher_red': _('Place a red volant on any free intersection, then secretly draw an extra card to keep for next turn.'),
+            'piocher_blue': _('Place a blue volant on any free intersection, then secretly draw an extra card to keep for next turn.'),
+            'voler_red': _('Remove any red volant from the grid. No blocker action follows.'),
+            'voler_blue': _('Remove any blue volant from the grid. No blocker action follows.'),
+        };
+        return tooltips[cardType] || '';
+    }
+
+    // ─── Tooltip helpers ───
+    //
+    // Wrap bga.gameui.addTooltip so call sites stay short. Pass the DOM element
+    // (we ensure each tooltipped element has an id). Re-attaching with the same
+    // id replaces the prior tooltip text — safe to call after every DOM update.
+
+    attachTooltip(el, text) {
+        if (!el || !el.id || !text) return;
+        try {
+            this.bga.gameui.removeTooltip(el.id);
+        } catch (e) { /* no prior tooltip — ignore */ }
+        this.bga.gameui.addTooltip(el.id, text, '');
+    }
+
+    detachTooltip(el) {
+        if (!el || !el.id) return;
+        try {
+            this.bga.gameui.removeTooltip(el.id);
+        } catch (e) { /* nothing to remove */ }
+    }
+
     // ─── Board rendering ───
 
     placePieceOnBoard(piece) {
@@ -382,9 +420,12 @@ export class Game {
         const cell = document.getElementById(`duelly-cell-${row}-${col}`);
         if (!cell) return;
 
-        // Remove existing piece in cell
+        // Remove existing piece in cell (and its tooltip)
         const existing = cell.querySelector('.duelly-piece');
-        if (existing) existing.remove();
+        if (existing) {
+            this.detachTooltip(existing);
+            existing.remove();
+        }
 
         const el = document.createElement('div');
 
@@ -398,6 +439,16 @@ export class Game {
 
         el.dataset.pieceId = piece.id;
         cell.appendChild(el);
+        this.attachTooltip(el, this.getPieceTooltip(piece));
+    }
+
+    getPieceTooltip(piece) {
+        if (piece.piece_type === 'blocker') {
+            return piece.piece_color === 'dark'
+                ? _('Inactive blocker (cannot move this turn)')
+                : _('Active blocker');
+        }
+        return piece.piece_color === 'red' ? _('Red volant') : _('Blue volant');
     }
 
     showCurrentCard(card) {
@@ -406,6 +457,7 @@ export class Game {
         area.className = `duelly-card duelly-card-${card.type}`;
         const label = document.getElementById('duelly-current-card-label');
         if (label) label.textContent = this.getCardLabel(card.type);
+        this.attachTooltip(area, this.getCardTooltip(card.type));
     }
 
     clearCurrentCard() {
@@ -414,6 +466,7 @@ export class Game {
         area.className = '';
         const label = document.getElementById('duelly-current-card-label');
         if (label) label.textContent = '';
+        this.detachTooltip(area);
     }
 
     showSavedCard(card) {
@@ -427,6 +480,7 @@ export class Game {
         label.textContent = this.getCardLabel(card.type) + ' (' + _('saved') + ')';
         slot.style.display = '';
         if (spacer) spacer.style.display = '';
+        this.attachTooltip(el, this.getCardTooltip(card.type));
     }
 
     clearSavedCard() {
@@ -440,11 +494,14 @@ export class Game {
         delete el.dataset.cardId;
         label.textContent = '';
         if (spacer) spacer.style.display = 'none';
+        this.detachTooltip(el);
     }
 
     renderRiver(river) {
         const area = document.getElementById('duelly-river');
         if (!area) return;
+        // Detach tooltips from outgoing river cards before clearing the DOM.
+        area.querySelectorAll('.duelly-river-card').forEach(el => this.detachTooltip(el));
         area.innerHTML = '';
         river.forEach(card => {
             const slot = document.createElement('div');
@@ -452,6 +509,7 @@ export class Game {
 
             const el = document.createElement('div');
             el.className = `duelly-card duelly-card-${card.type} duelly-river-card`;
+            el.id = `duelly-river-card-${card.id}`;
             el.dataset.cardId = card.id;
 
             const label = document.createElement('div');
@@ -461,6 +519,7 @@ export class Game {
             slot.appendChild(el);
             slot.appendChild(label);
             area.appendChild(slot);
+            this.attachTooltip(el, this.getCardTooltip(card.type));
         });
     }
 
@@ -726,6 +785,7 @@ export class Game {
             if (prevEl) {
                 prevEl.classList.remove('duelly-blocker-dark');
                 prevEl.classList.add('duelly-blocker-light');
+                this.attachTooltip(prevEl, this.getPieceTooltip({ piece_type: 'blocker', piece_color: 'light' }));
             }
         }
 
