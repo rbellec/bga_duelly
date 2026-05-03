@@ -142,15 +142,13 @@ class Game extends Table
 
         $this->placeInitialBlockers();
 
-        // TODO: Stats init crashes setupNewGame — BGA Studio stats.jsonc override issue
-        // Stats will be re-enabled once we confirm the reload takes effect
-        // $this->bga->tableStats->init('turns_number', 0);
-        // foreach (array_keys($players) as $pid) {
-        //     $this->bga->playerStats->init('volants_placed', 0, $pid);
-        //     $this->bga->playerStats->init('volants_moved', 0, $pid);
-        //     $this->bga->playerStats->init('volants_stolen', 0, $pid);
-        //     $this->bga->playerStats->init('blockers_moved', 0, $pid);
-        // }
+        // Init stats. PlayerStats::init applies to all players — no per-player loop.
+        // The third arg is bool $updateTableStat, not a player id (earlier crash root cause).
+        $this->bga->tableStats->init('turns_number', 0);
+        $this->bga->playerStats->init('volants_placed', 0);
+        $this->bga->playerStats->init('volants_moved', 0);
+        $this->bga->playerStats->init('volants_stolen', 0);
+        $this->bga->playerStats->init('blockers_moved', 0);
 
         // Init globals
         $this->bga->globals->set('last_blocker_id', 0);
