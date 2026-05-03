@@ -19,20 +19,17 @@ Bonjour Sandrine et Lucas,
 
 Quelques dernières précisions de règle nous seraient utiles pour finaliser l'adaptation BGA :
 
-**1. Configuration « 3×2 » : 5 ou 6 volants ?** *(Q7)*
-La règle dit « aligner 5 volants… ou bien en groupé 3×2 ». Un rectangle 3×2 contient 6 cases ; le « 5 » concerne-t-il uniquement les lignes, le 3×2 étant alors une condition à 6 volants ? Hypothèse actuelle : rectangle plein de 6 volants.
+**1. Déplacer — diagonales autorisées ?** *(Q13)*
+La règle dit « d'un seul croisement dans le sens que vous souhaitez ». Cela inclut-il les 4 diagonales (8 directions au total) ou est-ce limité aux 4 directions orthogonales ? Hypothèse actuelle : 8 directions par défaut, avec une option « Classic » à 4 directions également disponible. La même option régit la notion d'« à côté » pour les cartes Coller.
 
-**2. Déplacer — diagonales autorisées ?** *(Q13)*
-La règle dit « d'un seul croisement dans le sens que vous souhaitez ». Cela inclut-il les 4 diagonales (8 directions au total) ou est-ce limité aux 4 directions orthogonales ? Hypothèse actuelle : 8 directions par défaut, avec une option « Classic » à 4 directions également disponible.
-
-**3. Coller — repli sur un bloqueur, à quel moment exactement ?** *(Q14)*
+**2. Coller — repli sur un bloqueur, à quel moment exactement ?** *(Q14)*
 Le livret dit « à côté d'un Volant de l'autre couleur, ou d'un Bloqueur s'il n'y a pas encore de Volant ». Deux lectures possibles :
 - (a) Aucun volant **du tout** sur le plateau (lecture littérale) — ne s'applique qu'au tout premier coup de la partie.
 - (b) Aucun volant **de la couleur opposée** (lecture par contexte) — chaque fois que la cible primaire est introuvable.
 
 Nous avons retenu (b), plus jouable : sinon une carte Coller pour la couleur dominante peut devenir injouable jusqu'à ce que l'adversaire pose un volant. Pouvez-vous confirmer ?
 
-**4. Question annexe — vocabulaire** *(Q14)*
+**3. Question annexe — vocabulaire** *(Q14)*
 Sur certaines cartes Coller, le bloqueur est désigné comme *manomètre*. Le terme officiel actuel est-il bien *bloqueur* ? Si oui, on conserve juste une note explicative pour les joueurs qui auraient l'ancienne édition.
 
 Merci pour votre temps !
@@ -49,17 +46,6 @@ Merci pour votre temps !
 **Réponse des auteurs (2025-04-15) :** "Il n'y a qu'une seule possibilité de position de départ avec 3 bloqueurs centraux, voir photo en pièce jointe."
 
 **En attente :** Analyse de la photo pour extraire les coordonnées exactes.
-
----
-
-### Q7. [RULES-AMBIGUOUS] Condition "3x2" — 5 ou 6 volants ?
-**Status :** OPEN — pas encore posée aux auteurs
-
-**Ce que dit la règle :** "aligner 5 volants... horizontal, vertical, diagonal ou bien en groupé : 3x2"
-
-**Le problème :** Un rectangle 3x2 contient 6 cases, pas 5. Les illustrations montrent un rectangle plein. Le "5" ne s'applique-t-il qu'aux lignes, le 3x2 étant une condition alternative à 6 volants ?
-
-**Notre hypothèse actuelle :** Rectangle plein de 6 volants.
 
 ---
 
@@ -154,6 +140,17 @@ Merci pour votre temps !
 **Status :** CLOSED (2025-04-15) — N/A, Jokers supprimés
 
 **Réponse :** "On annule le Joker du jeu."
+
+---
+
+### Q7. [RULES-AMBIGUOUS] Condition "3x2" — 5 ou 6 volants ?
+**Status :** CLOSED (2026-05-03) — confirmation auteurs
+
+**Ce que dit la règle :** "aligner 5 volants... horizontal, vertical, diagonal ou bien en groupé : 3x2"
+
+**Réponse :** la règle est claire : c'est soit une **ligne de 5** (horizontale, verticale ou diagonale), soit un **rectangle plein 2×3 ou 3×2** (6 volants, dans n'importe laquelle des deux orientations).
+
+**Impact code :** Aucun, l'implémentation (`Game.php::hasAnyWinningRectangle`) parcourt déjà les deux orientations 2×3 et 3×2 sur des rectangles pleins de 6 volants.
 
 ---
 

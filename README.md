@@ -8,12 +8,8 @@ Adaptation pour [Board Game Arena](https://boardgamearena.com) du jeu de plateau
 
 Le joueur remporte la partie dès qu'il réunit, avec ses propres volants, l'une des configurations suivantes :
 
-- **5 volants alignés horizontalement**
-- **5 volants alignés verticalement**
-- **5 volants alignés en diagonale**
-- **Rectangle plein 3×2** (6 volants — 3 colonnes × 2 lignes ou 2 colonnes × 3 lignes)
-
-> La condition rectangle est en cours de confirmation auprès des auteurs (5 vs 6 volants — voir [`doc/AUTHOR_QUESTIONS.md`](doc/AUTHOR_QUESTIONS.md), Q7).
+- **5 volants alignés** horizontalement, verticalement ou en diagonale
+- **Rectangle plein 2×3 ou 3×2** (6 volants, dans n'importe laquelle des deux orientations)
 
 ## Liens
 
