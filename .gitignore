@@ -10,3 +10,4 @@ files
 # Claude Code: worktrees and per-session state should not be tracked
 .claude/worktrees/
 .claude/local/
+CLAUDE.local.md

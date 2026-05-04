@@ -1,48 +1,50 @@
 # Duelly
 
-Adaptation pour [Board Game Arena](https://boardgamearena.com) du jeu de plateau **Duelly**, un duel 2 joueurs sur grille 7×7.
+[Board Game Arena](https://boardgamearena.com) adaptation of **Duelly**, a 2-player duel on a 7×7 grid.
 
-> Deux robots, **Steam** (rouge) et **Punk** (bleu), s'affrontent en plaçant leurs volants et en manœuvrant les bloqueurs. Le premier à former une configuration gagnante avec ses volants l'emporte.
+> Two robots, **Steam** (red) and **Punk** (blue), compete by placing volants and maneuvering blockers. The first player to form a winning configuration with their volants wins.
 
-## Conditions de victoire
+*[Lire en français](README.fr.md)*
 
-Le joueur remporte la partie dès qu'il réunit, avec ses propres volants, l'une des configurations suivantes :
+## Win conditions
 
-- **5 volants alignés** horizontalement, verticalement ou en diagonale
-- **Rectangle plein 2×3 ou 3×2** (6 volants, dans n'importe laquelle des deux orientations)
+A player wins as soon as they form one of the following configurations using their own volants:
 
-## Liens
+- **5 volants in a row** — horizontally, vertically, or diagonally
+- **Full 2×3 or 3×2 rectangle** — 6 volants, either orientation
 
-- **Jouer sur BGA** : *à venir* (BGA Studio, version Alpha)
-- **Site officiel du jeu** : *à venir*
-- **Article — développement assisté par IA sur BGA** : *à venir*
-- **Skill Claude Code pour BGA** : <https://github.com/rbellec/claude-code-bga>
+## Links
 
-## Auteurs
+- **Play on BGA**: *coming soon* (BGA Studio, Alpha)
+- **Official game site**: *coming soon*
+- **Article — AI-assisted development on BGA**: *coming soon*
+- **Claude Code skill for BGA**: <https://github.com/rbellec/claude-code-bga>
 
-- **Création du jeu** : Sandrine Reverbel, Lucas Reverbel-Longhi
-- **Graphisme et illustrations** : Noémie Bezier
-- **Portage Board Game Arena** : Raphael Bellec
+## Credits
 
-## À propos de ce dépôt
+- **Game design**: Sandrine Reverbel, Lucas Reverbel-Longhi
+- **Art & illustrations**: Noémie Bezier
+- **Board Game Arena port**: Raphael Bellec
 
-Ce dépôt contient le code source du portage Duelly sur le **nouveau framework BGA (2025+)**. C'est aussi une étude de cas du développement assisté par IA dans l'environnement BGA Studio : architecture, machine à états, déploiement, tests, et itérations graphiques sont documentés au fil de l'eau dans `doc/`.
+## About this repository
 
-## Statut
+This repository holds the source code for the Duelly BGA port using the **new BGA framework (2025+)**. It also serves as a case study for AI-assisted development in the BGA Studio environment: state machine architecture, deployment, testing, and graphic iterations are documented in `doc/`.
 
-Version Alpha — règles principales implémentées, graphismes en cours d'intégration. Le mode "rivière" (cartes face visible) est disponible en option.
+## Status
 
-## Développement
+Alpha — core rules implemented, artwork integration in progress. A **Test mode** option is available to help testers set up specific board positions; it will be removed before the final release.
+
+## Development
 
 ```bash
-make check       # Lint PHP
-make deploy      # Déploiement BGA Studio (SCP)
-make deploy-img  # Images uniquement
-make audit       # Lint + analyse statique (PHPStan, PHPMD, …)
+make check       # PHP lint
+make deploy      # Deploy to BGA Studio (SCP)
+make deploy-img  # Images only
+make audit       # Lint + static analysis (PHPStan, PHPMD, …)
 ```
 
-Voir [`CLAUDE.md`](CLAUDE.md) pour l'architecture (machine à états, base de données, contraintes du framework).
+See [`CLAUDE.md`](CLAUDE.md) for architecture details (state machine, database, framework constraints).
 
-## Licence
+## License
 
-*(à définir avant publication — par défaut : tous droits réservés)*
+*(to be defined before publication — all rights reserved by default)*
