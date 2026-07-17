@@ -24,7 +24,7 @@ import random
 import subprocess
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes')
@@ -160,15 +160,67 @@ def render_picto(action, color, target_w, target_h):
     return im
 
 
-def compose_on_plate(action, color, src_img):
-    """Premier plan (masque rembg) + ombre portée sur le fond plaques rivetées."""
+def plate_fill(img, source, box, stat_boxes, feather=8):
+    """Remplit `box` avec la texture plaques rivetées (plate.png), reteintée
+    pour coller à la couleur du panneau v1 (stats prises dans stat_boxes)."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
     plate = Image.open(PLATE).convert('RGB')
-    c = 'R' if color == 'red' else 'B'
-    mask = Image.open(os.path.join(MASKS, f'mask_{action}_{c}.png')).convert('L')
-    img = plate.copy()
-    shadow_a = mask.filter(ImageFilter.GaussianBlur(7)).point(lambda v: v * 45 // 255)
-    img.paste(Image.new('RGB', img.size, (22, 14, 8)), (10, 14), shadow_a)
-    img.paste(src_img, (0, 0), mask)
+    tex = plate.crop((60, 40, 708, 330)).resize((w, h), Image.LANCZOS)
+    # stats cible : moyenne pondérée des zones propres du panneau d'origine
+    means, stds, weights = [0.0] * 3, [0.0] * 3, 0.0
+    for b in stat_boxes:
+        st = ImageStat.Stat(source.crop(b))
+        npx = (b[2] - b[0]) * (b[3] - b[1])
+        for c in range(3):
+            means[c] += st.mean[c] * npx
+            stds[c] += st.stddev[c] * npx
+        weights += npx
+    means = [m / weights for m in means]
+    stds = [s / weights for s in stds]
+    cst = ImageStat.Stat(tex)
+    chans = []
+    for c, ch in enumerate(tex.split()):
+        k = max(0.4, min(1.8, stds[c] / max(1.0, cst.stddev[c])))
+        b0 = means[c] - cst.mean[c] * k
+        chans.append(ch.point(lambda v, k=k, b0=b0: max(0, min(255, int(v * k + b0)))))
+    tex = Image.merge('RGB', chans)
+    img.paste(tex, (x0, y0), feather_mask(w, h, feather))
+
+
+def build_coller_red(source):
+    """Prototype v3 (à valider) : cartouche supprimé, intérieur du panneau en
+    plaques rivetées, fond de carte d'origine conservé. Coordonnées propres à
+    l'illustration du robot rouge."""
+    img = source.copy()
+    # 1. zone du cartouche (y ~727-790). Colonnes du torse : décalage pur de
+    #    la bande de torse au-dessus (les plaques se répètent, l'attache du
+    #    bras à y<640 est exclue du clone)
+    block = source.crop((205, 646, 480, 718))
+    img.paste(block, (205, 718), feather_mask(block.width, block.height, 6))
+    #    fond flou entre torse et bras : haut du cartouche puis colonne droite
+    #    (s'arrête à x=545 pour préserver les doigts du robot)
+    p = source.crop((470, 542, 570, 600)).resize((100, 102), Image.LANCZOS)
+    img.paste(p, (470, 708), feather_mask(100, 102, 6))
+    # 2. barre supérieure du cadre du panneau, reconstituée par tuilage du
+    #    segment propre à gauche du cartouche
+    seg = source.crop((112, 784, 226, 822))
+    for x in range(222, 466, 80):
+        img.paste(seg, (x, 784), feather_mask(seg.width, seg.height, 5))
+    # 3. intérieur du panneau -> texture plaques rivetées teintée rouille
+    plate_fill(img, source, (118, 816, 652, 1050),
+               [(118, 875, 162, 985), (610, 875, 654, 985)], feather=6)
+    # 4. re-pose la main du robot qui agrippe le coin du panneau
+    mask = Image.open(os.path.join(MASKS, 'mask_coller_R.png')).convert('L')
+    zone = Image.new('L', mask.size, 0)
+    ImageDraw.Draw(zone).rectangle((590, 798, 705, 908), fill=255)
+    zone = zone.filter(ImageFilter.GaussianBlur(3))
+    img.paste(source, (0, 0), ImageChops.multiply(mask, zone))
+    # 5. pictogramme
+    x0, y0, x1, y1 = 165, 838, 625, 1030
+    picto = render_picto('coller', 'red', x1 - x0, y1 - y0)
+    img.paste(picto, (x0 + (x1 - x0 - picto.width) // 2,
+                      y0 + (y1 - y0 - picto.height) // 2), picto)
     return img
 
 
@@ -183,8 +235,9 @@ def build_card(action, color, debug=False):
                 d.rectangle(box, outline=(0, 220, 0), width=3)
         d.rectangle(g['picto'], outline=(60, 120, 255), width=3)
         return img
+    if (action, color) == ('coller', 'red'):
+        return build_coller_red(img)
     source = img.copy()
-    img = compose_on_plate(action, color, img)
     for i, zone in enumerate(g['clean']):
         wood_fill(img, source, zone, seed=hash((action, color, i)) & 0xffff)
     x0, y0, x1, y1 = g['picto']
