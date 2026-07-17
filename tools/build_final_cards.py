@@ -193,20 +193,28 @@ def build_coller_red(source):
     plaques rivetées, fond de carte d'origine conservé. Coordonnées propres à
     l'illustration du robot rouge."""
     img = source.copy()
-    # 1. zone du cartouche (y ~727-790). Colonnes du torse : décalage pur de
-    #    la bande de torse au-dessus (les plaques se répètent, l'attache du
-    #    bras à y<640 est exclue du clone)
-    block = source.crop((205, 646, 480, 718))
-    img.paste(block, (205, 718), feather_mask(block.width, block.height, 6))
-    #    fond flou entre torse et bras : haut du cartouche puis colonne droite
-    #    (s'arrête à x=545 pour préserver les doigts du robot)
-    p = source.crop((470, 542, 570, 600)).resize((100, 102), Image.LANCZOS)
-    img.paste(p, (470, 708), feather_mask(100, 102, 6))
+    # 1. zone du cartouche (y ~705-790). Fond flou reconstruit par clones
+    #    HORIZONTAUX (mêmes lignes -> même dégradé de luminosité) pris à
+    #    gauche et à droite de l'ex-cartouche
+    left = source.crop((105, 712, 200, 792))
+    img.paste(left, (205, 712), feather_mask(95, 80, 6))
+    right = source.crop((475, 686, 560, 716)).resize((125, 80), Image.LANCZOS)
+    img.paste(right, (472, 704), feather_mask(125, 80, 6))
+    #    torse complet : cloche inférieure + bourrelet à vis repris de la
+    #    carte Déplacer (même robot rouge, torse entièrement visible)
+    dep = Image.open(os.path.join(SRC, SRC_NAMES[('deplacer', 'red')])).convert('RGB')
+    dep_mask = Image.open(os.path.join(MASKS, 'mask_deplacer_R.png')).convert('L')
+    box, s = (240, 700, 545, 855), 0.80
+    size = (int((box[2] - box[0]) * s), int((box[3] - box[1]) * s))
+    bell = dep.crop(box).resize(size, Image.LANCZOS)
+    bell_a = ImageChops.multiply(dep_mask.crop(box).resize(size, Image.LANCZOS),
+                                 feather_mask(size[0], size[1], 7))
+    img.paste(bell, (267, 671), bell_a)
     # 2. barre supérieure du cadre du panneau, reconstituée par tuilage du
-    #    segment propre à gauche du cartouche
-    seg = source.crop((112, 784, 226, 822))
+    #    segment propre à gauche du cartouche (avec sa ligne de contour noire)
+    seg = source.crop((112, 776, 226, 822))
     for x in range(222, 466, 80):
-        img.paste(seg, (x, 784), feather_mask(seg.width, seg.height, 5))
+        img.paste(seg, (x, 776), feather_mask(seg.width, seg.height, 5))
     # 3. intérieur du panneau -> texture plaques rivetées teintée rouille
     plate_fill(img, source, (118, 816, 652, 1050),
                [(118, 875, 162, 985), (610, 875, 654, 985)], feather=6)
