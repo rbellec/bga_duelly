@@ -30,6 +30,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes')
 DRAFTS = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'drafts')
 OUT = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'cards')
+PLATE = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'plate.png')
+MASKS = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'masks')
 
 SRC_NAMES = {
     ('coller', 'red'): 'Duelly_coller_R_x3.png',
@@ -158,6 +160,18 @@ def render_picto(action, color, target_w, target_h):
     return im
 
 
+def compose_on_plate(action, color, src_img):
+    """Premier plan (masque rembg) + ombre portée sur le fond plaques rivetées."""
+    plate = Image.open(PLATE).convert('RGB')
+    c = 'R' if color == 'red' else 'B'
+    mask = Image.open(os.path.join(MASKS, f'mask_{action}_{c}.png')).convert('L')
+    img = plate.copy()
+    shadow_a = mask.filter(ImageFilter.GaussianBlur(7)).point(lambda v: v * 45 // 255)
+    img.paste(Image.new('RGB', img.size, (22, 14, 8)), (10, 14), shadow_a)
+    img.paste(src_img, (0, 0), mask)
+    return img
+
+
 def build_card(action, color, debug=False):
     img = Image.open(os.path.join(SRC, SRC_NAMES[(action, color)])).convert('RGB')
     g = GEOM[action]
@@ -170,6 +184,7 @@ def build_card(action, color, debug=False):
         d.rectangle(g['picto'], outline=(60, 120, 255), width=3)
         return img
     source = img.copy()
+    img = compose_on_plate(action, color, img)
     for i, zone in enumerate(g['clean']):
         wood_fill(img, source, zone, seed=hash((action, color, i)) & 0xffff)
     x0, y0, x1, y1 = g['picto']

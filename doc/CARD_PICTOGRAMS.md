@@ -72,7 +72,13 @@ pour Coller, la couleur du volant de référence) s'inverse.
 
 ## Implantation sur la carte
 
-- L'illustration du robot et le fond sont **conservés à l'identique**.
+- L'illustration du robot est **conservée à l'identique**.
+- **Fond : plaques rivetées** (décision 2026-07-17). Les cartes action v1
+  avaient un fond photo flou ; la v2 reprend le fond « plaques rivetées »
+  commun aux cartes Volant et au dos. La plaque propre est reconstituée par
+  `tools/make_plate.py` (dos + volant, fonds identiques pixel pour pixel) ;
+  le premier plan est détouré par `tools/make_masks.py` (rembg,
+  modèle isnet-general-use) et recomposé avec une ombre portée douce.
 - Le bandeau-titre et le texte disparaissent ; le grand panneau de bois devient
   la zone du pictogramme (recentré, plus grand, plus respirant).
 - Le pictogramme occupe ~70 % de la largeur du panneau, centré.
@@ -93,10 +99,11 @@ pour Coller, la couleur du volant de référence) s'inverse.
    `files/Duelly/cartes_v2_picto/drafts/`.
 2. Itération sur la page comparative ancien/nouveau (générée en scratchpad,
    non versionnée ; copies partageables dans `~/Documents/Work/duelly/`).
-3. Visuels finaux : `tools/build_final_cards.py` (Pillow via `uv`,
-   `rsvg-convert`) — mesure les zones de texte, recouvre l'intérieur des
-   panneaux d'une planche de bois procédurale (couleur échantillonnée sur le
-   panneau d'origine), compose la bande picto →
-   `files/Duelly/cartes_v2_picto/cards/`.
+3. Visuels finaux : `tools/make_plate.py` (fond plaques propre) puis
+   `tools/make_masks.py` (détourage rembg, une fois) puis
+   `tools/build_final_cards.py` (Pillow via `uv`, `rsvg-convert`) — compose
+   premier plan + ombre sur la plaque, recouvre les zones de texte des
+   panneaux d'une planche procédurale (couleur échantillonnée sur place),
+   pose la bande picto → `files/Duelly/cartes_v2_picto/cards/`.
 4. Après validation : déclinaison webp pour `img/`, archivage v1
    (`cartes_v1_texte/`), déploiement Studio.
