@@ -92,6 +92,11 @@ pour Coller, la couleur du volant de référence) s'inverse.
 1. Brouillons SVG des bandes pictogrammes : `tools/generate_pictos.py` →
    `files/Duelly/cartes_v2_picto/drafts/`.
 2. Itération sur la page comparative ancien/nouveau (générée en scratchpad,
-   non versionnée).
-3. Une fois les pictos validés : production des visuels finaux (cartes
-   complètes), déclinaison webp pour `img/`, archivage v1, déploiement Studio.è
+   non versionnée ; copies partageables dans `~/Documents/Work/duelly/`).
+3. Visuels finaux : `tools/build_final_cards.py` (Pillow via `uv`,
+   `rsvg-convert`) — mesure les zones de texte, recouvre l'intérieur des
+   panneaux d'une planche de bois procédurale (couleur échantillonnée sur le
+   panneau d'origine), compose la bande picto →
+   `files/Duelly/cartes_v2_picto/cards/`.
+4. Après validation : déclinaison webp pour `img/`, archivage v1
+   (`cartes_v1_texte/`), déploiement Studio.

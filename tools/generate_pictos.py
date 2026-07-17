@@ -159,10 +159,11 @@ def piocher(color):
 
 
 def voler(color):
-    s = 170
+    # bande horizontale : le volant quitte sa case par le côté
+    s = 160
     body = (
-        cell(160, 90, s) + wheel(245, 175, 55, COLORS[color])
-        + arrow(285, 135, 440, 30)
+        cell(130, 70, s) + wheel(210, 150, 52, COLORS[color])
+        + arrow(270, 130, 490, 85)
     )
     return svg(body)
 
