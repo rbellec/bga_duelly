@@ -4,6 +4,8 @@
 
 > Two robots, **Steam** (red) and **Punk** (blue), compete by placing volants and maneuvering blockers. The first player to form a winning configuration with their volants wins.
 
+This project is documented in a blog post: [AI-assisted BGA development with Claude Code](https://rbellec.github.io/blog/en/posts/skill-claude-code-bga/).
+
 *[Lire en français](README.fr.md)*
 
 ## Win conditions
@@ -17,7 +19,7 @@ A player wins as soon as they form one of the following configurations using the
 
 - **Play on BGA**: *coming soon* (BGA Studio, Alpha)
 - **Official game site**: *coming soon*
-- **Article — AI-assisted development on BGA**: *coming soon*
+- **Article — AI-assisted development on BGA**: [EN](https://rbellec.github.io/blog/en/posts/skill-claude-code-bga/) / [FR](https://rbellec.github.io/blog/posts/skill-claude-code-bga/)
 - **Claude Code skill for BGA**: <https://github.com/rbellec/claude-code-bga>
 
 ## Credits
