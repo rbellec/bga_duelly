@@ -200,16 +200,21 @@ def build_coller_red(source):
     img.paste(left, (205, 712), feather_mask(95, 80, 6))
     right = source.crop((475, 686, 560, 716)).resize((125, 80), Image.LANCZOS)
     img.paste(right, (472, 704), feather_mask(125, 80, 6))
-    #    torse complet : cloche inférieure + bourrelet à vis repris de la
-    #    carte Déplacer (même robot rouge, torse entièrement visible)
+    #    torse : l'original reste intact jusqu'à l'ancien haut du cartouche
+    #    (y=726) ; en dessous, on prolonge le cône avec la suite du torse
+    #    prise sur Déplacer (même robot, torse entier). Le raccord est aligné
+    #    sur les largeurs mesurées du cône : Déplacer y=720 (197 px, bords
+    #    271-468) = Coller y=726 (197 px, bords 283-480) -> décalage (+12,+6),
+    #    échelle 1:1, fondu vertical de 16 px.
     dep = Image.open(os.path.join(SRC, SRC_NAMES[('deplacer', 'red')])).convert('RGB')
     dep_mask = Image.open(os.path.join(MASKS, 'mask_deplacer_R.png')).convert('L')
-    box, s = (240, 700, 545, 855), 0.80
-    size = (int((box[2] - box[0]) * s), int((box[3] - box[1]) * s))
-    bell = dep.crop(box).resize(size, Image.LANCZOS)
-    bell_a = ImageChops.multiply(dep_mask.crop(box).resize(size, Image.LANCZOS),
-                                 feather_mask(size[0], size[1], 7))
-    img.paste(bell, (267, 671), bell_a)
+    box = (240, 706, 545, 860)
+    bell = dep.crop(box)
+    ramp = Image.new('L', (bell.width, bell.height), 255)
+    dr = ImageDraw.Draw(ramp)
+    for i in range(16):
+        dr.line([(0, i), (bell.width, i)], fill=int(255 * i / 16))
+    img.paste(bell, (252, 712), ImageChops.multiply(dep_mask.crop(box), ramp))
     # 2. barre supérieure du cadre du panneau, reconstituée par tuilage du
     #    segment propre à gauche du cartouche (avec sa ligne de contour noire)
     seg = source.crop((112, 776, 226, 822))
