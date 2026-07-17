@@ -14,8 +14,9 @@ visuels définitifs (BGA d'abord, jeu physique ensuite).
   Piocher R/B, Voler R/B. Les cartes Rejouer et Switch (jeu physique) ne sont pas
   traitées : elles seront probablement retirées de la prochaine version physique.
 - **Déplacer : étoile à 8 flèches** — la règle officielle (8 directions,
-  diagonales comprises) est retenue partout ; le pictogramme montre donc les
-  8 directions explicitement.
+  diagonales comprises) est retenue pour **tous les graphismes**, avec l'accord
+  des auteurs. L'option de table « Classic 4 directions » reste disponible sur
+  BGA le temps des tests auteurs/testeurs et sera probablement supprimée ensuite.
 - **Cartes inchangées** : Volant rouge, Volant bleu, Volant noir, dos de carte
   (aucun texte). Le visuel du **Volant noir est définitif** (généré par IA,
   accepté par les auteurs) — retirer le préfixe `TEMP_` lors de la réorganisation.
