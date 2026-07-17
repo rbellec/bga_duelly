@@ -13,9 +13,9 @@ visuels définitifs (BGA d'abord, jeu physique ensuite).
 - **Périmètre : les 8 cartes action BGA uniquement** — Coller R/B, Déplacer R/B,
   Piocher R/B, Voler R/B. Les cartes Rejouer et Switch (jeu physique) ne sont pas
   traitées : elles seront probablement retirées de la prochaine version physique.
-- **Déplacer : symbole de déplacement neutre** (croix de flèches « move »), sans
-  figer 4 ou 8 directions — le jeu sortira vraisemblablement en version
-  8 directions, le tooltip précise la règle exacte.
+- **Déplacer : étoile à 8 flèches** — la règle officielle (8 directions,
+  diagonales comprises) est retenue partout ; le pictogramme montre donc les
+  8 directions explicitement.
 - **Cartes inchangées** : Volant rouge, Volant bleu, Volant noir, dos de carte
   (aucun texte). Le visuel du **Volant noir est définitif** (généré par IA,
   accepté par les auteurs) — retirer le préfixe `TEMP_` lors de la réorganisation.
@@ -38,7 +38,7 @@ existant des cartes (le panneau est conservé, seul son contenu change).
 | Manomètre | cadran à aiguille | le bloqueur |
 | `+` | signe plus | « et aussi » / ajout |
 | Flèche sortante | flèche épaisse quittant la case | retirer de la grille |
-| Croix de déplacement | 4 flèches en croix autour du pion | déplacer (directions non figées) |
+| Étoile de déplacement | 8 flèches autour du pion | déplacer (8 directions) |
 | Carte + œil barré | dos de carte, badge œil barré | piocher une carte gardée secrète |
 
 Adjacence : deux cases dessinées **bord à bord** signifient « à côté de ».
@@ -56,9 +56,9 @@ pour Coller, la couleur du volant de référence) s'inverse.
   complète dans le tooltip).
 
 ### Déplacer (bouge d'une case)
-`[case pleine : volant de la carte, croix de flèches autour]`
-- Croix de déplacement neutre (haut/bas/gauche/droite), ne préjuge pas du
-  nombre de directions autorisées (variante 4/8 gérée par l'option de table).
+`[case pleine : volant de la carte, 8 flèches en étoile autour]`
+- Les 8 directions (orthogonales + diagonales) sont montrées : c'est la règle
+  officielle retenue partout.
 
 ### Piocher (place libre + carte secrète)
 `[case pointillée : volant de la carte] + [dos de carte, badge œil barré]`
@@ -93,4 +93,4 @@ pour Coller, la couleur du volant de référence) s'inverse.
 2. Itération sur la page comparative ancien/nouveau (générée en scratchpad,
    non versionnée).
 3. Une fois les pictos validés : production des visuels finaux (cartes
-   complètes), déclinaison webp pour `img/`, archivage v1, déploiement Studio.
+   complètes), déclinaison webp pour `img/`, archivage v1, déploiement Studio.è
