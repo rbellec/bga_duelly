@@ -369,6 +369,43 @@ def build_deplacer(source, color):
     return img
 
 
+VOLER_CHIN = {'red': (340, 540, 478, 610), 'blue': (340, 540, 478, 610)}
+
+
+def build_voler(source, color):
+    """Voler v3 : cartouche supprimé en REHAUSSANT le panneau — la barre
+    supérieure (avec ses coins) remonte de 667 à 588, juste sous le menton du
+    robot, les montants latéraux sont prolongés et l'intérieur riveté couvre
+    l'ancienne zone du cartouche. La tête repose ainsi sur le panneau."""
+    img = source.copy()
+    # barre supérieure complète, reconstruite en bande opaque : coins
+    # existants aux extrémités, segment lisse tuilé entre les deux
+    left_c = source.crop((78, 655, 225, 712))
+    right_c = source.crop((555, 655, 682, 712))
+    seg = source.crop((120, 655, 220, 712))
+    band = seg.resize((604, seg.height), Image.LANCZOS)
+    for bx in range(100, 480, 88):
+        band.paste(seg, (bx, 0), feather_mask(seg.width, seg.height, 5))
+    band.paste(left_c, (0, 0), feather_mask(left_c.width, left_c.height, 5))
+    band.paste(right_c, (band.width - right_c.width, 0),
+               feather_mask(right_c.width, right_c.height, 5))
+    img.paste(band, (78, 588), feather_mask(band.width, band.height, 5))
+    # montants latéraux prolongés jusqu'à l'ancienne barre
+    side_l = source.crop((78, 715, 114, 762))
+    img.paste(side_l, (78, 636), feather_mask(side_l.width, side_l.height, 5))
+    side_r = source.crop((646, 715, 682, 762))
+    img.paste(side_r, (646, 636), feather_mask(side_r.width, side_r.height, 5))
+    # intérieur en plaques rivetées, agrandi vers le haut
+    plate_fill(img, source, (112, 636, 650, 842),
+               [(108, 742, 225, 786), (532, 742, 655, 786)], feather=6)
+    # re-pose le menton du robot et les mains sur le bord inférieur
+    repaste(img, source, 'voler', color, VOLER_CHIN[color])
+    repaste(img, source, 'voler', color, (150, 830, 245, 910))
+    repaste(img, source, 'voler', color, (535, 830, 630, 910))
+    paste_picto(img, 'voler', color, (150, 655, 630, 835))
+    return img
+
+
 def build_card(action, color, debug=False):
     img = Image.open(os.path.join(SRC, SRC_NAMES[(action, color)])).convert('RGB')
     g = GEOM[action]
@@ -386,6 +423,8 @@ def build_card(action, color, debug=False):
         return build_piocher(img, color)
     if action == 'deplacer':
         return build_deplacer(img, color)
+    if action == 'voler':
+        return build_voler(img, color)
     source = img.copy()
     for i, zone in enumerate(g['clean']):
         wood_fill(img, source, zone, seed=hash((action, color, i)) & 0xffff)
