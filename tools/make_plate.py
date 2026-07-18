@@ -15,7 +15,7 @@ import os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes')
+SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v1_texte')
 OUT = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto')
 
 

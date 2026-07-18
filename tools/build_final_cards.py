@@ -27,7 +27,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes')
+SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v1_texte')
 DRAFTS = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'drafts')
 OUT = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'cards')
 PLATE = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'plate.png')

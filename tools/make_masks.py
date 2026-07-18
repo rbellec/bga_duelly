@@ -14,7 +14,7 @@ from PIL import Image
 from rembg import new_session, remove
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes')
+SRC = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v1_texte')
 OUT = os.path.join(ROOT, 'files', 'Duelly', 'cartes_v2_picto', 'masks')
 
 NAMES = {
