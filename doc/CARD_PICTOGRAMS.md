@@ -70,17 +70,28 @@ pour Coller, la couleur du volant de référence) s'inverse.
 `[case pleine : volant de la carte, flèche épaisse qui l'extrait de la case]`
 - Le volant de la couleur indiquée est retiré du plateau.
 
-## Implantation sur la carte
+## Implantation sur la carte (v3, validée sur Coller rouge)
 
-- L'illustration du robot est **conservée à l'identique**.
-- **Fond : plaques rivetées** (décision 2026-07-17). Les cartes action v1
-  avaient un fond photo flou ; la v2 reprend le fond « plaques rivetées »
-  commun aux cartes Volant et au dos. La plaque propre est reconstituée par
-  `tools/make_plate.py` (dos + volant, fonds identiques pixel pour pixel) ;
-  le premier plan est détouré par `tools/make_masks.py` (rembg,
-  modèle isnet-general-use) et recomposé avec une ombre portée douce.
-- Le bandeau-titre et le texte disparaissent ; le grand panneau de bois devient
-  la zone du pictogramme (recentré, plus grand, plus respirant).
+- L'illustration du robot et le **fond de carte d'origine** (photo floue) sont
+  conservés. Seule la zone d'action change.
+- **Cartouche de titre : supprimé** (plus de titre). Reconstruction au cas par
+  cas :
+  - *Coller / Piocher* : torse prolongé 1:1 avec la tranche de torse complet
+    de la carte Déplacer du même robot (raccord aligné sur les largeurs de
+    cône mesurées, fondu vertical 16 px), fond flou recomposé par clones
+    horizontaux, barre du cadre refermée avec sa ligne noire.
+  - *Déplacer* : panneau incliné (pente mesurée +0.0929) mais texte
+    horizontal → travail « à plat » via cisaillement vertical, bandes
+    opaques (fond + barre), re-cisaillement, recollage des seules zones
+    peintes.
+  - *Voler* : panneau **rehaussé** de 79 px (barre + coins remontés,
+    montants prolongés) pour que la tête-pot repose dessus.
+- **Intérieur des panneaux : texture plaques rivetées** du jeu (reconstituée
+  depuis dos + volant par `tools/make_plate.py`, fonds identiques pixel pour
+  pixel), reteintée rouille aux couleurs du panneau v1. Rivets « en bosse »
+  assumés, cohérents sur les 8 cartes.
+- Détourages (`tools/make_masks.py`, rembg isnet-general-use) utilisés pour
+  les greffes de torse et les re-poses (mains, mentons, pieds).
 - Le pictogramme occupe ~70 % de la largeur du panneau, centré.
 
 ## Contraintes techniques
