@@ -160,9 +160,10 @@ def render_picto(action, color, target_w, target_h):
     return im
 
 
-def plate_fill(img, source, box, stat_boxes, feather=8):
+def plate_fill(img, source, box, stat_boxes, feather=8, angle=0):
     """Remplit `box` avec la texture plaques rivetées (plate.png), reteintée
-    pour coller à la couleur du panneau v1 (stats prises dans stat_boxes)."""
+    pour coller à la couleur du panneau v1 (stats prises dans stat_boxes).
+    `angle` : rotation (degrés PIL) pour les panneaux inclinés."""
     x0, y0, x1, y1 = box
     w, h = x1 - x0, y1 - y0
     plate = Image.open(PLATE).convert('RGB')
@@ -185,7 +186,16 @@ def plate_fill(img, source, box, stat_boxes, feather=8):
         b0 = means[c] - cst.mean[c] * k
         chans.append(ch.point(lambda v, k=k, b0=b0: max(0, min(255, int(v * k + b0)))))
     tex = Image.merge('RGB', chans)
-    img.paste(tex, (x0, y0), feather_mask(w, h, feather))
+    if angle:
+        tex = tex.convert('RGBA')
+        tex.putalpha(feather_mask(w, h, feather))
+        tex = tex.rotate(angle, expand=True, resample=Image.BICUBIC)
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        img.paste(tex.convert('RGB'),
+                  (cx - tex.width // 2, cy - tex.height // 2),
+                  tex.getchannel('A'))
+    else:
+        img.paste(tex, (x0, y0), feather_mask(w, h, feather))
 
 
 # Raccord du torse : tranche du torse complet (carte Déplacer, même robot)
@@ -309,6 +319,56 @@ def build_piocher(source, color):
     return img
 
 
+def build_deplacer(source, color):
+    """Déplacer v3 : le panneau est incliné (pente mesurée +0.0929) mais son
+    texte est horizontal -> on « décisaille » la carte (shear vertical) pour
+    travailler la zone à plat : fond flou au-dessus de la ligne, barre du
+    cadre re-tuilée, intérieur riveté, picto. On re-cisaille ensuite et on ne
+    recolle que les rectangles peints. Le robot est déjà entier.
+    Géométrie bleue = rouge décalée de 3 px vers le bas."""
+    img = source.copy()
+    dy = 0 if color == 'red' else 3
+    k = 0.0929
+    fwd = (1, 0, 0, k, 1, -k * 130)
+    inv = (1, 0, 0, -k, 1, k * 130)
+    # tout se travaille à plat en espace décisaillé
+    de = img.transform(img.size, Image.AFFINE, fwd, resample=Image.BICUBIC)
+    de_src = de.copy()
+    # fond flou au-dessus de la ligne : donneur étroit strictement au-dessus
+    # de la ligne, sans meneau ni coin de cadre
+    #    bandes construites opaques (base étirée + tuiles feathered par-dessus)
+    #    puis collées en un seul paste : aucun creux d'alpha entre tuiles
+    strip = de_src.crop((200, 2 + dy, 256, 104 + dy))
+    band = strip.resize((396, strip.height), Image.LANCZOS)
+    for bx in range(0, band.width - strip.width + 1, 44):
+        band.paste(strip, (bx, 0), feather_mask(strip.width, strip.height, 6))
+    de.paste(band, (250, 2 + dy), feather_mask(band.width, band.height, 6))
+    # barre du cadre (ligne noire + bar + liseré), tuilée depuis la gauche
+    seg = de_src.crop((130, 88 + dy, 250, 162 + dy))
+    bar = seg.resize((374, seg.height), Image.LANCZOS)
+    for bx in range(0, bar.width - seg.width + 1, 90):
+        bar.paste(seg, (bx, 0), feather_mask(seg.width, seg.height, 5))
+    bar.paste(seg, (bar.width - seg.width, 0),
+              feather_mask(seg.width, seg.height, 5))
+    de.paste(bar, (250, 88 + dy), feather_mask(bar.width, bar.height, 5))
+    # intérieur en plaques rivetées (à plat)
+    plate_fill(de, de_src, (108, 146 + dy, 706, 364 + dy),
+               [(112, 200 + dy, 160, 350 + dy), (660, 200 + dy, 704, 350 + dy)],
+               feather=7)
+    # pictogramme (à plat, comme le texte v1)
+    paste_picto(de, 'deplacer', color, (170, 162 + dy, 640, 344 + dy))
+    # re-cisaille et ne recolle que les zones peintes
+    back = de.transform(de.size, Image.AFFINE, inv, resample=Image.BICUBIC)
+    zone = Image.new('L', source.size, 0)
+    zd = ImageDraw.Draw(zone)
+    for r in ((250, 2, 646, 102), (250, 88, 624, 162), (110, 148, 704, 362)):
+        zd.rectangle((r[0], r[1] + dy, r[2], r[3] + dy), fill=255)
+    zone = zone.filter(ImageFilter.GaussianBlur(3))
+    zone = zone.transform(zone.size, Image.AFFINE, inv, resample=Image.BICUBIC)
+    img.paste(back, (0, 0), zone)
+    return img
+
+
 def build_card(action, color, debug=False):
     img = Image.open(os.path.join(SRC, SRC_NAMES[(action, color)])).convert('RGB')
     g = GEOM[action]
@@ -324,6 +384,8 @@ def build_card(action, color, debug=False):
         return build_coller(img, color)
     if action == 'piocher':
         return build_piocher(img, color)
+    if action == 'deplacer':
+        return build_deplacer(img, color)
     source = img.copy()
     for i, zone in enumerate(g['clean']):
         wood_fill(img, source, zone, seed=hash((action, color, i)) & 0xffff)
