@@ -188,10 +188,17 @@ def plate_fill(img, source, box, stat_boxes, feather=8):
     img.paste(tex, (x0, y0), feather_mask(w, h, feather))
 
 
-def build_coller_red(source):
-    """Prototype v3 (à valider) : cartouche supprimé, intérieur du panneau en
-    plaques rivetées, fond de carte d'origine conservé. Coordonnées propres à
-    l'illustration du robot rouge."""
+# Raccord du torse : tranche du torse complet (carte Déplacer, même robot)
+# alignée sur les largeurs de cône mesurées sur les contours noirs.
+COLLER_TORSO = {
+    'red': {'box': (240, 706, 545, 860), 'paste': (252, 712)},
+    'blue': {'box': (235, 714, 545, 880), 'paste': (252, 710)},
+}
+
+
+def build_coller(source, color):
+    """Coller v3 : cartouche supprimé, torse prolongé depuis Déplacer,
+    intérieur du panneau en plaques rivetées, fond de carte d'origine."""
     img = source.copy()
     # 1. zone du cartouche (y ~705-790). Fond flou reconstruit par clones
     #    HORIZONTAUX (mêmes lignes -> même dégradé de luminosité) pris à
@@ -200,21 +207,19 @@ def build_coller_red(source):
     img.paste(left, (205, 712), feather_mask(95, 80, 6))
     right = source.crop((475, 686, 560, 716)).resize((125, 80), Image.LANCZOS)
     img.paste(right, (472, 704), feather_mask(125, 80, 6))
-    #    torse : l'original reste intact jusqu'à l'ancien haut du cartouche
-    #    (y=726) ; en dessous, on prolonge le cône avec la suite du torse
-    #    prise sur Déplacer (même robot, torse entier). Le raccord est aligné
-    #    sur les largeurs mesurées du cône : Déplacer y=720 (197 px, bords
-    #    271-468) = Coller y=726 (197 px, bords 283-480) -> décalage (+12,+6),
-    #    échelle 1:1, fondu vertical de 16 px.
-    dep = Image.open(os.path.join(SRC, SRC_NAMES[('deplacer', 'red')])).convert('RGB')
-    dep_mask = Image.open(os.path.join(MASKS, 'mask_deplacer_R.png')).convert('L')
-    box = (240, 706, 545, 860)
-    bell = dep.crop(box)
+    #    torse : l'original reste intact jusqu'à l'ancien haut du cartouche ;
+    #    en dessous, prolongement 1:1 avec la suite du torse prise sur
+    #    Déplacer (même robot, torse entier), fondu vertical de 16 px.
+    c = 'R' if color == 'red' else 'B'
+    dep = Image.open(os.path.join(SRC, SRC_NAMES[('deplacer', color)])).convert('RGB')
+    dep_mask = Image.open(os.path.join(MASKS, f'mask_deplacer_{c}.png')).convert('L')
+    t = COLLER_TORSO[color]
+    bell = dep.crop(t['box'])
     ramp = Image.new('L', (bell.width, bell.height), 255)
     dr = ImageDraw.Draw(ramp)
     for i in range(16):
         dr.line([(0, i), (bell.width, i)], fill=int(255 * i / 16))
-    img.paste(bell, (252, 712), ImageChops.multiply(dep_mask.crop(box), ramp))
+    img.paste(bell, t['paste'], ImageChops.multiply(dep_mask.crop(t['box']), ramp))
     # 2. barre supérieure du cadre du panneau, reconstituée par tuilage du
     #    segment propre à gauche du cartouche (avec sa ligne de contour noire)
     seg = source.crop((112, 776, 226, 822))
@@ -224,16 +229,83 @@ def build_coller_red(source):
     plate_fill(img, source, (118, 816, 652, 1050),
                [(118, 875, 162, 985), (610, 875, 654, 985)], feather=6)
     # 4. re-pose la main du robot qui agrippe le coin du panneau
-    mask = Image.open(os.path.join(MASKS, 'mask_coller_R.png')).convert('L')
+    mask = Image.open(os.path.join(MASKS, f'mask_coller_{c}.png')).convert('L')
     zone = Image.new('L', mask.size, 0)
-    ImageDraw.Draw(zone).rectangle((590, 798, 705, 908), fill=255)
+    ImageDraw.Draw(zone).rectangle((585, 792, 708, 910), fill=255)
     zone = zone.filter(ImageFilter.GaussianBlur(3))
     img.paste(source, (0, 0), ImageChops.multiply(mask, zone))
     # 5. pictogramme
     x0, y0, x1, y1 = 165, 838, 625, 1030
-    picto = render_picto('coller', 'red', x1 - x0, y1 - y0)
+    picto = render_picto('coller', color, x1 - x0, y1 - y0)
     img.paste(picto, (x0 + (x1 - x0 - picto.width) // 2,
                       y0 + (y1 - y0 - picto.height) // 2), picto)
+    return img
+
+
+PIOCHER_TORSO = {
+    'red': {'box': (240, 678, 545, 880), 'paste': (251, 620)},
+    'blue': {'box': (235, 694, 545, 890), 'paste': (242, 620)},
+}
+
+
+def torso_graft(img, color, box, paste, ramp_h=16):
+    """Prolonge le cône du torse avec la tranche correspondante de Déplacer
+    (même robot), masquée par son détourage, fondu vertical en haut."""
+    c = 'R' if color == 'red' else 'B'
+    dep = Image.open(os.path.join(SRC, SRC_NAMES[('deplacer', color)])).convert('RGB')
+    dep_mask = Image.open(os.path.join(MASKS, f'mask_deplacer_{c}.png')).convert('L')
+    bell = dep.crop(box)
+    ramp = Image.new('L', (bell.width, bell.height), 255)
+    dr = ImageDraw.Draw(ramp)
+    for i in range(ramp_h):
+        dr.line([(0, i), (bell.width, i)], fill=int(255 * i / ramp_h))
+    img.paste(bell, paste, ImageChops.multiply(dep_mask.crop(box), ramp))
+
+
+def repaste(img, source, action, color, rect):
+    """Re-pose une partie du premier plan (main, pieds) par-dessus les fills."""
+    c = 'R' if color == 'red' else 'B'
+    mask = Image.open(os.path.join(MASKS, f'mask_{action}_{c}.png')).convert('L')
+    zone = Image.new('L', mask.size, 0)
+    ImageDraw.Draw(zone).rectangle(rect, fill=255)
+    zone = zone.filter(ImageFilter.GaussianBlur(3))
+    img.paste(source, (0, 0), ImageChops.multiply(mask, zone))
+
+
+def paste_picto(img, action, color, box):
+    x0, y0, x1, y1 = box
+    picto = render_picto(action, color, x1 - x0, y1 - y0)
+    img.paste(picto, (x0 + (x1 - x0 - picto.width) // 2,
+                      y0 + (y1 - y0 - picto.height) // 2), picto)
+
+
+def build_piocher(source, color):
+    """Piocher v3 : cartouche supprimé (fond flou recloné horizontalement,
+    torse prolongé depuis Déplacer), cadre refermé, intérieur riveté."""
+    img = source.copy()
+    # fond flou à gauche et à droite du torse (zone de l'ex-cartouche)
+    #    gauche : sliver de fond entre bras et torse, étiré ; droite : clone
+    #    horizontal du fond propre à droite du cartouche (mêmes lignes)
+    left = source.crop((85, 624, 130, 716)).resize((80, 96), Image.LANCZOS)
+    img.paste(left, (222, 624), feather_mask(80, 96, 6))
+    right = source.crop((565, 620, 688, 714))
+    img.paste(right, (450, 624), feather_mask(right.width, right.height, 6))
+    # torse prolongé
+    t = PIOCHER_TORSO[color]
+    torso_graft(img, color, t['box'], t['paste'])
+    # barre supérieure du cadre (ligne noire + bar + liseré intérieur),
+    # tuilée depuis le segment lisse à gauche du cartouche
+    seg = source.crop((125, 715, 222, 764))
+    for x in (222, 312, 402, 472):
+        img.paste(seg, (x, 715), feather_mask(seg.width, seg.height, 5))
+    # intérieur en plaques rivetées
+    plate_fill(img, source, (112, 756, 660, 1046),
+               [(105, 880, 152, 1008), (632, 835, 660, 1000),
+                (142, 1024, 644, 1042)], feather=6)
+    # re-pose main gauche et pieds
+    repaste(img, source, 'piocher', color, (55, 745, 135, 895))
+    repaste(img, source, 'piocher', color, (230, 1020, 470, 1085))
+    paste_picto(img, 'piocher', color, (150, 780, 635, 1030))
     return img
 
 
@@ -248,8 +320,10 @@ def build_card(action, color, debug=False):
                 d.rectangle(box, outline=(0, 220, 0), width=3)
         d.rectangle(g['picto'], outline=(60, 120, 255), width=3)
         return img
-    if (action, color) == ('coller', 'red'):
-        return build_coller_red(img)
+    if action == 'coller':
+        return build_coller(img, color)
+    if action == 'piocher':
+        return build_piocher(img, color)
     source = img.copy()
     for i, zone in enumerate(g['clean']):
         wood_fill(img, source, zone, seed=hash((action, color, i)) & 0xffff)
